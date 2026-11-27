@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import MazeGame from './MazeGame';
 import SnakeGame from './SnakeGame';
 import SnakeDestroy from './SnakeDestroy';
@@ -80,6 +81,7 @@ const TAP_MS = 250;
 const SNAKE_CELL = 24;
 
 const EMAIL = 'riccardoluigigrossi@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/riccardo-luigi-grossi-ba3238206/';
 
 const SEARCH =
   typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
@@ -98,7 +100,7 @@ type SunTimes = { rise: number; set: number; offsetMs: number };
 const WEB3FORMS_ACCESS_KEY = 'bb42ece5-f681-4509-ba31-cf132cf08797';
 
 const SHELL =
-  "min-h-screen bg-white dark:bg-black text-black dark:text-white px-8 py-16 font-['Inter:Medium',sans-serif] font-medium text-[19px] tracking-[-0.311px] leading-[24.883px] flex items-center justify-center";
+  "page-shell min-h-screen bg-white dark:bg-black text-black dark:text-white px-8 py-16 font-['Inter:Medium',sans-serif] font-medium text-[19px] tracking-[-0.311px] leading-[24.883px] flex items-center justify-center";
 
 function clampPosition(x: number, y: number): { left: number; top: number } {
   const vw = window.innerWidth;
@@ -170,9 +172,9 @@ export default function App() {
   return (
     <>
       <div className={SHELL}>
-        <div className="max-w-2xl w-full" data-snake-text-box>
+        <main className="max-w-2xl w-full" data-snake-text-box>
           <Home routeOpen={hash.startsWith('#/')} />
-        </div>
+        </main>
       </div>
       {hash === '#/snake' && <SnakeGame />}
       {hash === '#/maze' && <MazeGame />}
@@ -245,6 +247,78 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   const toggle = (key: SectionKey) =>
     setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
   const [earlierOpen, setEarlierOpen] = useState(false);
+
+  // Clicking the name or the title opens everything and shows the page its own
+  // bounding boxes, the way an object detector would see it. Clicking again, or
+  // Escape, puts the page back the way it was.
+  const [xray, setXray] = useState(false);
+  const beforeXray = useRef<{ open: Record<SectionKey, boolean>; earlier: boolean } | null>(null);
+  const exitXray = () => {
+    const before = beforeXray.current;
+    if (before) {
+      setOpen(before.open);
+      setEarlierOpen(before.earlier);
+    }
+    beforeXray.current = null;
+    setXray(false);
+  };
+  const toggleXray = () => {
+    // Selecting the name to copy it shouldn't set it off.
+    if (window.getSelection()?.toString()) return;
+    if (xray) {
+      exitXray();
+      return;
+    }
+    beforeXray.current = { open, earlier: earlierOpen };
+    setOpen({ about: true, projects: true, play: true, contact: true });
+    setEarlierOpen(true);
+    setXray(true);
+  };
+
+  // Printed, the page is the x-ray view on paper, whatever is open on screen:
+  // every section, black on white (the print styles leave Play out). It switches
+  // on synchronously in beforeprint, so the printout already has it.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    // Paper is white: dark mode steps aside for the printout and comes back after.
+    // Remembered once per print, in case beforeprint fires twice.
+    let wasDark: boolean | null = null;
+    const before = () => {
+      if (wasDark === null) wasDark = document.documentElement.classList.contains('dark');
+      document.documentElement.classList.remove('dark');
+      flushSync(() => setPrinting(true));
+    };
+    const after = () => {
+      setPrinting(false);
+      if (wasDark !== null) document.documentElement.classList.toggle('dark', wasDark);
+      wasDark = null;
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  const shownOpen: Record<SectionKey, boolean> = printing
+    ? { about: true, projects: true, play: true, contact: true }
+    : open;
+  const shownEarlier = printing || earlierOpen;
+  const xrayOn = printing || xray;
+
+  // A layout effect, so a print's synchronous render carries the class too.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('xray', xrayOn);
+  }, [xrayOn]);
+
+  useEffect(() => {
+    if (!xray) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') exitXray();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [xray]);
 
   // The creature out on its own, eating the page, until the visitor is back.
   const [roam, setRoam] = useState<'off' | 'out'>('off');
@@ -462,9 +536,10 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   // The creature plays eventually: after IDLE_MS of nobody touching anything it
   // does exactly what clicking it does, only crawling in from the side. Any sign
   // of life and the page is back at once. Mouse-and-trackpad screens only: on a
-  // touch screen, sitting still usually just means someone is reading.
+  // touch screen, sitting still usually just means someone is reading. Not in
+  // the x-ray view either: there the page is being looked at, not eaten.
   useEffect(() => {
-    if (!hoverCapable || routeOpen || destroy !== 'idle') return;
+    if (!hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (roam === 'out') return listenForActivity(() => setRoam('off'));
     let timer = 0;
@@ -483,12 +558,12 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
       window.clearTimeout(timer);
       stop();
     };
-  }, [roam, routeOpen, destroy, hoverCapable]);
+  }, [roam, routeOpen, xrayOn, destroy, hoverCapable]);
 
   useEffect(() => {
-    // Opening a game or deck while it's out puts the page back first.
-    if (routeOpen) setRoam('off');
-  }, [routeOpen]);
+    // Opening a game or deck, or the x-ray view, while it's out puts the page back first.
+    if (routeOpen || xrayOn) setRoam('off');
+  }, [routeOpen, xrayOn]);
 
   const openDeck = (slug: string) => {
     setHovered(null);
@@ -550,10 +625,14 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
   return (
     <>
-      <h1 className="mb-0">{H1_TEXT}</h1>
-      <h2 className="mb-[24.883px]">Digital Product and Service Designer</h2>
+      <h1 className="mb-0" style={{ cursor: 'pointer' }} onClick={toggleXray}>
+        {H1_TEXT}
+      </h1>
+      <h2 className="mb-[24.883px]" style={{ cursor: 'pointer' }} onClick={toggleXray}>
+        Digital Product and Service Designer
+      </h2>
 
-      <Section title="About" isOpen={open.about} onToggle={() => toggle('about')}>
+      <Section title="About" isOpen={shownOpen.about} onToggle={() => toggle('about')}>
         <p className="mb-[24.883px]">
           Currently at{' '}
           <a
@@ -624,7 +703,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
       <Section
         title="Work"
-        isOpen={open.projects}
+        isOpen={shownOpen.projects}
         onToggle={() => toggle('projects')}
         count={PROJECTS.length}
       >
@@ -741,8 +820,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         <p
           role="button"
           tabIndex={0}
-          aria-expanded={earlierOpen}
-          className={`earlier-toggle ${earlierOpen ? 'mb-[24.883px]' : 'mb-0'}`}
+          aria-expanded={shownEarlier}
+          className={`earlier-toggle ${shownEarlier ? 'mb-[24.883px]' : 'mb-0'}`}
           onClick={() => setEarlierOpen((v) => !v)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -752,9 +831,9 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
           }}
         >
           [Earlier work]
-          {!earlierOpen && <span className="section-count"> {EARLIER.length}</span>}
+          {!shownEarlier && <span className="section-count"> {EARLIER.length}</span>}
         </p>
-        {earlierOpen && (
+        {shownEarlier && (
           <div className="projects-wrap">
             <table className="projects-table aligned-table">
               <colgroup>
@@ -788,9 +867,10 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
       <Section
         title="Play"
-        isOpen={open.play}
+        isOpen={shownOpen.play}
         onToggle={() => toggle('play')}
         count={GAME_COUNT}
+        className="no-print"
       >
         <p className="mb-[24.883px]">
           Enough about work? Slow down and enjoy my minigames.
@@ -840,9 +920,11 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         </p>
       </Section>
 
-      <Section title="Connect" isOpen={open.contact} onToggle={() => toggle('contact')}>
+      <Section title="Connect" isOpen={shownOpen.contact} onToggle={() => toggle('contact')}>
         <ConnectLine />
-        <NoteField />
+        <div className="no-print">
+          <NoteField />
+        </div>
       </Section>
 
       {showKeys && (
@@ -894,8 +976,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
       })}
       {/* Loaded as soon as the list opens, so the first hover isn't a blank. */}
       {hoverCapable &&
-        open.projects &&
-        earlierOpen &&
+        shownOpen.projects &&
+        shownEarlier &&
         EARLIER.map((p) => {
           const active = hovered?.slug === p.slug && pos !== null;
           return (
@@ -1073,6 +1155,7 @@ function Section({
   isOpen,
   onToggle,
   count,
+  className,
   children,
 }: {
   title: string;
@@ -1080,10 +1163,11 @@ function Section({
   onToggle: () => void;
   // Shown quietly next to a closed heading, so there's a reason to open it.
   count?: number;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-[24.883px]">
+    <section className={className ? `mb-[24.883px] ${className}` : 'mb-[24.883px]'}>
       <h2
         onClick={onToggle}
         style={{ cursor: 'pointer', userSelect: 'none' }}
@@ -1093,7 +1177,7 @@ function Section({
         {!isOpen && count !== undefined && <span className="section-count"> {count}</span>}
       </h2>
       {isOpen && <div style={{ paddingLeft: 20 }}>{children}</div>}
-    </div>
+    </section>
   );
 }
 
@@ -1117,26 +1201,34 @@ function ConnectLine() {
   const subject = `${word[0].toUpperCase()}${word.slice(1)} from your site`;
   return (
     <p className="mb-0">
-      Say {word} to me with an{' '}
-      <a
-        href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}
-        className="underline"
-        onPointerEnter={() => setHeld(true)}
-        onPointerLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-      >
-        email
-      </a>{' '}
-      or connect with me on{' '}
-      <a
-        href="https://www.linkedin.com/in/riccardo-luigi-grossi-ba3238206/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline"
-      >
-        LinkedIn
-      </a>
+      <span className="screen-only">
+        Say {word} to me with an{' '}
+        <a
+          href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}
+          className="underline"
+          onPointerEnter={() => setHeld(true)}
+          onPointerLeave={() => setHeld(false)}
+          onFocus={() => setHeld(true)}
+          onBlur={() => setHeld(false)}
+        >
+          email
+        </a>{' '}
+        or connect with me on{' '}
+        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="underline">
+          LinkedIn
+        </a>
+      </span>
+      {/* On paper a link can't be clicked, so the address and the name are written out. */}
+      <span className="print-only">
+        Say hi to me at{' '}
+        <a href={`mailto:${EMAIL}`} className="underline">
+          {EMAIL}
+        </a>{' '}
+        or connect with me on LinkedIn at{' '}
+        <a href={LINKEDIN} className="underline">
+          Riccardo Luigi Grossi
+        </a>
+      </span>
       .
     </p>
   );
