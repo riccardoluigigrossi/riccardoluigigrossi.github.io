@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import MazeGame from './MazeGame';
 import SnakeGame from './SnakeGame';
 import SnakeDestroy from './SnakeDestroy';
 import ProjectOverlay from './ProjectOverlay';
 import PdfViewer from './PdfViewer';
+import VideoOverlay from './VideoOverlay';
 import { installTabSnake } from './tabSnake';
 import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
@@ -19,20 +20,27 @@ type Project = {
   access: Access;
   slug: string;
   video?: string;
+  // Width over height, for a video that keeps its own shape instead of the usual frame.
+  ratio?: number;
+  // The full video, with its music, that a click opens before the deck, and its
+  // opening frame. `video` is then its light, silent cut for the hover.
+  film?: string;
+  poster?: string;
   // Older work has a still instead: the whole object on the white it was rendered
   // on, framed at the videos' size.
   still?: string;
-  // Confidential work has no deck to show: no pages, nothing to click.
+  // Confidential work has no deck to show: no pages, nothing to click. Its video is
+  // a blurred cut of the parts without headlines, so nothing in it can be read.
   pages?: number;
 };
 
 const PROJECTS: Project[] = [
-  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Confidential', slug: 'confidential-insurance' },
-  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Confidential', slug: 'confidential-bank' },
-  { name: 'Service Atlas', client: 'ABB Motion', access: 'Public', slug: 'service-atlas', video: 'service-atlas.mp4', pages: 10 },
-  { name: 'Oma', client: 'Finnish Public Healthcare', access: 'Public', slug: 'oma', video: 'oma.mp4', pages: 10 },
-  { name: 'EnergyLM', client: 'Aalto University', access: 'Public', slug: 'energylm', video: 'energylm.mp4', pages: 9 },
-  { name: 'Safety Gate', client: 'European Commission', access: 'Public', slug: 'safety-gate', video: 'safety-gate.mp4', pages: 8 },
+  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Confidential', slug: 'confidential-insurance', video: 'confidential-insurance.mp4', ratio: 16 / 9 },
+  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Confidential', slug: 'confidential-bank', video: 'confidential-bank.mp4', ratio: 16 / 9 },
+  { name: 'Service Atlas', client: 'ABB Motion', access: 'Public', slug: 'service-atlas', video: 'service-atlas-hover.mp4', ratio: 16 / 9, film: 'service-atlas-full.mp4', poster: 'service-atlas-poster.webp', pages: 10 },
+  { name: 'Oma', client: 'Finnish Public Healthcare', access: 'Public', slug: 'oma', video: 'oma-hover.mp4', ratio: 16 / 9, film: 'oma-full.mp4', poster: 'oma-poster.webp', pages: 10 },
+  { name: 'EnergyLM', client: 'Aalto University', access: 'Public', slug: 'energylm', video: 'energylm-hover.mp4', ratio: 16 / 9, film: 'energylm-full.mp4', poster: 'energylm-poster.webp', pages: 9 },
+  { name: 'Safety Gate', client: 'European Commission', access: 'Public', slug: 'safety-gate', video: 'safety-gate-hover.mp4', ratio: 16 / 9, film: 'safety-gate-full.mp4', poster: 'safety-gate-poster.webp', pages: 8 },
 ];
 
 // The industrial design years, from the 2024 portfolio, newest first: same
@@ -52,6 +60,11 @@ const EARLIER: Project[] = [
 
 // Everything that opens at #/pdf/<slug>.
 const DECKS = [...PROJECTS, ...EARLIER];
+
+// Where a project opens: on its video at #/video/<slug> when it has one, on the deck otherwise.
+function projectRoute(p: Project): string {
+  return p.film ? `#/video/${p.slug}` : `#/pdf/${p.slug}`;
+}
 
 // The universities in About: hovering plays a flip through what I made there, the
 // same way the work's videos play. Aalto's link opens the master's thesis itself;
@@ -102,21 +115,26 @@ const WEB3FORMS_ACCESS_KEY = 'bb42ece5-f681-4509-ba31-cf132cf08797';
 const SHELL =
   "page-shell min-h-screen bg-white dark:bg-black text-black dark:text-white px-8 py-16 font-['Inter:Medium',sans-serif] font-medium text-[19px] tracking-[-0.311px] leading-[24.883px] flex items-center justify-center";
 
-function clampPosition(x: number, y: number): { left: number; top: number } {
+// Every preview is as wide as the rest; one with a ratio of its own keeps it in its height.
+function previewHeight(ratio?: number): number {
+  return ratio ? Math.round(VIDEO_W / ratio) : VIDEO_H;
+}
+
+function clampPosition(x: number, y: number, h = VIDEO_H): { left: number; top: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   let left = x + CURSOR_OFFSET;
-  let top = y - VIDEO_H - CURSOR_OFFSET;
+  let top = y - h - CURSOR_OFFSET;
   if (left + VIDEO_W > vw - VIEWPORT_PAD) left = x - VIDEO_W - CURSOR_OFFSET;
   if (left < VIEWPORT_PAD) left = VIEWPORT_PAD;
   if (top < VIEWPORT_PAD) top = y + CURSOR_OFFSET;
-  if (top + VIDEO_H > vh - VIEWPORT_PAD) top = vh - VIDEO_H - VIEWPORT_PAD;
+  if (top + h > vh - VIEWPORT_PAD) top = vh - h - VIEWPORT_PAD;
   return { left, top };
 }
 
-function touchVideoSize(): { w: number; h: number } {
+function touchVideoSize(ratio?: number): { w: number; h: number } {
   const w = Math.min(VIDEO_W, window.innerWidth - VIEWPORT_PAD * 2);
-  return { w, h: Math.round((w * VIDEO_H) / VIDEO_W) };
+  return { w, h: Math.round((w * previewHeight(ratio)) / VIDEO_W) };
 }
 
 function clampPositionAboveRow(
@@ -169,6 +187,9 @@ export default function App() {
   const openProject = hash.startsWith('#/pdf/')
     ? DECKS.find((p) => p.slug === hash.slice('#/pdf/'.length) && p.pages)
     : undefined;
+  const openFilm = hash.startsWith('#/video/')
+    ? PROJECTS.find((p) => p.slug === hash.slice('#/video/'.length) && p.film)
+    : undefined;
   return (
     <>
       <div className={SHELL}>
@@ -178,6 +199,15 @@ export default function App() {
       </div>
       {hash === '#/snake' && <SnakeGame />}
       {hash === '#/maze' && <MazeGame />}
+      {openFilm && (
+        <VideoOverlay
+          key={openFilm.slug}
+          slug={openFilm.slug}
+          name={openFilm.name}
+          film={openFilm.film!}
+          poster={openFilm.poster!}
+        />
+      )}
       {openProject &&
         (isNarrow ? (
           <PdfViewer
@@ -240,7 +270,7 @@ function listenForActivity(onActivity: () => void): () => void {
 function Home({ routeOpen }: { routeOpen: boolean }) {
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
     about: true,
-    projects: false,
+    projects: true,
     play: false,
     contact: false,
   });
@@ -567,7 +597,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
   const openDeck = (slug: string) => {
     setHovered(null);
-    window.location.hash = `#/pdf/${slug}`;
+    const p = DECKS.find((d) => d.slug === slug);
+    window.location.hash = p ? projectRoute(p) : `#/pdf/${slug}`;
   };
 
   // A link whose preview (a video or a still) follows the cursor while it's over it.
@@ -615,9 +646,18 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   const projectsWithVideo = PROJECTS.filter(
     (p): p is Project & { video: string } => !!p.video,
   );
-  const hoverVideos: { slug: string; video: string }[] = [...projectsWithVideo, THESIS, BOOKLET];
-  const pos = hovered ? clampPosition(hovered.x, hovered.y) : null;
-  const touchSize = pressing ? touchVideoSize() : null;
+  const hoverVideos: { slug: string; video: string; ratio?: number; access?: Access }[] = [
+    ...projectsWithVideo,
+    THESIS,
+    BOOKLET,
+  ];
+  const hoveredRatio = hoverVideos.find((v) => v.slug === hovered?.slug)?.ratio;
+  const pos = hovered
+    ? clampPosition(hovered.x, hovered.y, previewHeight(hoveredRatio))
+    : null;
+  const touchSize = pressing
+    ? touchVideoSize(hoverVideos.find((v) => v.slug === pressing.slug)?.ratio)
+    : null;
   const touchPos =
     pressing && touchSize
       ? clampPositionAboveRow(pressing.rowRect, touchSize.w, touchSize.h)
@@ -719,10 +759,10 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
                 const openable = !!p.pages;
                 let nameCell: React.ReactNode = p.name;
                 if (openable && p.video && hoverCapable) {
-                  // Hovering plays the preview; clicking opens the deck.
+                  // Hovering plays the preview; clicking opens the video, or the deck.
                   nameCell = (
                     <a
-                      href={`#/pdf/${p.slug}`}
+                      href={projectRoute(p)}
                       className="underline"
                       style={{ cursor: 'pointer' }}
                       aria-label={`Open ${p.name}`}
@@ -775,14 +815,19 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
                   );
                 }
                 if (p.access === 'Confidential') {
-                  // Under NDA: hovering swaps the name for an invitation to ask about it.
+                  // Under NDA: hovering swaps the name for an invitation to ask about it,
+                  // and plays the blurred cut of the work beside the cursor.
                   const asking = askAbout === p.slug;
+                  const preview = p.video ? previewOnHover(p.slug) : null;
                   return (
                     <tr
                       key={p.slug}
                       className="row-dim"
                       onPointerEnter={hoverCapable ? () => setAskAbout(p.slug) : undefined}
                       onPointerLeave={hoverCapable ? () => setAskAbout(null) : undefined}
+                      onMouseEnter={preview?.onMouseEnter}
+                      onMouseMove={preview?.onMouseMove}
+                      onMouseLeave={preview?.onMouseLeave}
                       onClick={
                         hoverCapable
                           ? undefined
@@ -939,39 +984,52 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
       )}
 
       {hoverVideos.map((p) => {
+        // Touch screens have no hover to play the confidential cuts, so they don't load them.
+        if (p.access === 'Confidential' && !hoverCapable) return null;
         const hoverActive = hoverCapable && hovered?.slug === p.slug && pos !== null;
         const touchActive =
           !hoverCapable && pressing?.slug === p.slug && touchPos !== null && touchSize !== null;
         const active = hoverActive || touchActive;
         const width = touchActive ? touchSize!.w : VIDEO_W;
-        const height = touchActive ? touchSize!.h : VIDEO_H;
+        const height = touchActive ? touchSize!.h : previewHeight(p.ratio);
         const placement = hoverActive
           ? { left: pos!.left, top: pos!.top, opacity: 1 }
           : touchActive
           ? { left: touchPos!.left, top: touchPos!.top, opacity: 1 }
           : { left: -99999, top: -99999, opacity: 0 };
         return (
-          <video
-            key={p.slug}
-            ref={(el) => {
-              videoRefs.current[p.slug] = el;
-            }}
-            src={`/videos/${p.video}`}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            style={{
-              position: 'fixed',
-              width,
-              height,
-              objectFit: 'cover',
-              pointerEvents: 'none',
-              zIndex: 50,
-              boxShadow: active ? '0 8px 32px rgba(0, 0, 0, 0.25)' : undefined,
-              ...placement,
-            }}
-          />
+          <Fragment key={p.slug}>
+            <video
+              ref={(el) => {
+                videoRefs.current[p.slug] = el;
+              }}
+              src={`/videos/${p.video}`}
+              muted
+              loop
+              playsInline
+              preload="auto"
+              style={{
+                position: 'fixed',
+                width,
+                height,
+                objectFit: 'cover',
+                pointerEvents: 'none',
+                zIndex: 50,
+                boxShadow: active ? '0 8px 32px rgba(0, 0, 0, 0.25)' : undefined,
+                ...placement,
+              }}
+            />
+            {/* The work under NDA says so, in the middle of its blur. */}
+            {p.access === 'Confidential' && (
+              <div
+                className="confidential-label no-print"
+                aria-hidden="true"
+                style={{ position: 'fixed', width, height, zIndex: 51, ...placement }}
+              >
+                <span>[Confidential]</span>
+              </div>
+            )}
+          </Fragment>
         );
       })}
       {/* Loaded as soon as the list opens, so the first hover isn't a blank. */}
