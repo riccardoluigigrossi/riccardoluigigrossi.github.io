@@ -58,8 +58,16 @@ const EARLIER: Project[] = [
   { name: 'SCARNO', client: 'Personal project', access: 'Public', slug: 'scarno', still: 'scarno.webp', pages: 3 },
 ];
 
+// Built, but switched off until they're ready: neither shows, opens or prints
+// while false, and setting one to true brings it back as it was.
+// Earlier work: the older projects under Work, each with its still and deck.
+const SHOW_EARLIER = false;
+// The x-ray view: clicking the name or the title shows the page its bounding
+// boxes. The printout keeps everything open and black on white either way.
+const SHOW_XRAY = false;
+
 // Everything that opens at #/pdf/<slug>.
-const DECKS = [...PROJECTS, ...EARLIER];
+const DECKS = SHOW_EARLIER ? [...PROJECTS, ...EARLIER] : PROJECTS;
 
 // Where a project opens: on its video at #/video/<slug> when it has one, on the deck otherwise.
 function projectRoute(p: Project): string {
@@ -333,8 +341,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   const shownOpen: Record<SectionKey, boolean> = printing
     ? { about: true, projects: true, play: true, contact: true }
     : open;
-  const shownEarlier = printing || earlierOpen;
-  const xrayOn = printing || xray;
+  const shownEarlier = SHOW_EARLIER && (printing || earlierOpen);
+  const xrayOn = SHOW_XRAY && (printing || xray);
 
   // A layout effect, so a print's synchronous render carries the class too.
   useLayoutEffect(() => {
@@ -665,10 +673,18 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
   return (
     <>
-      <h1 className="mb-0" style={{ cursor: 'pointer' }} onClick={toggleXray}>
+      <h1
+        className="mb-0"
+        style={SHOW_XRAY ? { cursor: 'pointer' } : undefined}
+        onClick={SHOW_XRAY ? toggleXray : undefined}
+      >
         {H1_TEXT}
       </h1>
-      <h2 className="mb-[24.883px]" style={{ cursor: 'pointer' }} onClick={toggleXray}>
+      <h2
+        className="mb-[24.883px]"
+        style={SHOW_XRAY ? { cursor: 'pointer' } : undefined}
+        onClick={SHOW_XRAY ? toggleXray : undefined}
+      >
         Digital Product and Service Designer
       </h2>
 
@@ -747,7 +763,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         onToggle={() => toggle('projects')}
         count={PROJECTS.length}
       >
-        <div className="projects-wrap mb-[24.883px]">
+        <div className={`projects-wrap${SHOW_EARLIER ? ' mb-[24.883px]' : ''}`}>
           <table className="projects-table aligned-table">
             <colgroup>
               <col className="name-col" />
@@ -862,22 +878,24 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
             </tbody>
           </table>
         </div>
-        <p
-          role="button"
-          tabIndex={0}
-          aria-expanded={shownEarlier}
-          className={`earlier-toggle ${shownEarlier ? 'mb-[24.883px]' : 'mb-0'}`}
-          onClick={() => setEarlierOpen((v) => !v)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setEarlierOpen((v) => !v);
-            }
-          }}
-        >
-          [Earlier work]
-          {!shownEarlier && <span className="section-count"> {EARLIER.length}</span>}
-        </p>
+        {SHOW_EARLIER && (
+          <p
+            role="button"
+            tabIndex={0}
+            aria-expanded={shownEarlier}
+            className={`earlier-toggle ${shownEarlier ? 'mb-[24.883px]' : 'mb-0'}`}
+            onClick={() => setEarlierOpen((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setEarlierOpen((v) => !v);
+              }
+            }}
+          >
+            [Earlier work]
+            {!shownEarlier && <span className="section-count"> {EARLIER.length}</span>}
+          </p>
+        )}
         {shownEarlier && (
           <div className="projects-wrap">
             <table className="projects-table aligned-table">
