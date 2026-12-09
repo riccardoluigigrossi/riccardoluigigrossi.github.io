@@ -3,7 +3,7 @@ import { closeRoute } from './closeRoute';
 
 // Mirrors the body typography in App.tsx's SHELL so the overlay chrome is
 // indistinguishable from the rest of the site.
-const TYPOGRAPHY: React.CSSProperties = {
+export const TYPOGRAPHY: React.CSSProperties = {
   fontFamily: "'Inter:Medium', sans-serif",
   fontWeight: 500,
   fontSize: 19,

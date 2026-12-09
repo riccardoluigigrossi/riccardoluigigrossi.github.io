@@ -40,6 +40,7 @@ export default function AsciiWeather({
   return (
     <div
       ref={ref}
+      className="no-print"
       aria-hidden="true"
       style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 40 }}
     />

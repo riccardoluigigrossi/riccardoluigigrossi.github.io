@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import MazeGame from './MazeGame';
 import SnakeGame from './SnakeGame';
 import SnakeDestroy from './SnakeDestroy';
 import ProjectOverlay from './ProjectOverlay';
 import PdfViewer from './PdfViewer';
+import VideoOverlay from './VideoOverlay';
 import { installTabSnake } from './tabSnake';
 import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
@@ -18,18 +20,73 @@ type Project = {
   access: Access;
   slug: string;
   video?: string;
-  // Confidential work has no deck to show: no pages, nothing to click.
+  // Width over height, for a video that keeps its own shape instead of the usual frame.
+  ratio?: number;
+  // The full video, with its music, that a click opens before the deck, and its
+  // opening frame. `video` is then its light, silent cut for the hover.
+  film?: string;
+  poster?: string;
+  // Older work has a still instead: the whole object on the white it was rendered
+  // on, framed at the videos' size.
+  still?: string;
+  // Confidential work has no deck to show: no pages, nothing to click. Its video is
+  // a blurred cut of the parts without headlines, so nothing in it can be read.
   pages?: number;
 };
 
 const PROJECTS: Project[] = [
-  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Confidential', slug: 'confidential-insurance' },
-  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Confidential', slug: 'confidential-bank' },
-  { name: 'Service Atlas', client: 'ABB Motion', access: 'Public', slug: 'service-atlas', video: 'service-atlas.mp4', pages: 10 },
-  { name: 'Oma', client: 'Finnish Public Healthcare', access: 'Public', slug: 'oma', video: 'oma.mp4', pages: 10 },
-  { name: 'EnergyLM', client: 'Aalto University', access: 'Public', slug: 'energylm', video: 'energylm.mp4', pages: 9 },
-  { name: 'Safety Gate', client: 'European Commission', access: 'Public', slug: 'safety-gate', video: 'safety-gate.mp4', pages: 8 },
+  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Confidential', slug: 'confidential-insurance', video: 'confidential-insurance.mp4', ratio: 16 / 9 },
+  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Confidential', slug: 'confidential-bank', video: 'confidential-bank.mp4', ratio: 16 / 9 },
+  { name: 'Service Atlas', client: 'ABB Motion', access: 'Public', slug: 'service-atlas', video: 'service-atlas-hover.mp4', ratio: 16 / 9, film: 'service-atlas-full.mp4', poster: 'service-atlas-poster.webp', pages: 10 },
+  { name: 'Oma', client: 'Finnish Public Healthcare', access: 'Public', slug: 'oma', video: 'oma-hover.mp4', ratio: 16 / 9, film: 'oma-full.mp4', poster: 'oma-poster.webp', pages: 10 },
+  { name: 'EnergyLM', client: 'Aalto University', access: 'Public', slug: 'energylm', video: 'energylm-hover.mp4', ratio: 16 / 9, film: 'energylm-full.mp4', poster: 'energylm-poster.webp', pages: 9 },
+  { name: 'Safety Gate', client: 'European Commission', access: 'Public', slug: 'safety-gate', video: 'safety-gate-hover.mp4', ratio: 16 / 9, film: 'safety-gate-full.mp4', poster: 'safety-gate-poster.webp', pages: 8 },
 ];
+
+// The industrial design years, from the 2024 portfolio, newest first: same
+// columns and same deck viewer as the work above.
+const EARLIER: Project[] = [
+  { name: 'AMRI', client: 'Aalto University', access: 'Public', slug: 'amri', still: 'amri.webp', pages: 4 },
+  { name: 'Ilmarinen', client: 'Konecranes', access: 'Public', slug: 'ilmarinen', still: 'ilmarinen.webp', pages: 4 },
+  { name: 'Puntoquadro', client: 'Milaniwood', access: 'Public', slug: 'puntoquadro', still: 'puntoquadro.webp', pages: 3 },
+  { name: 'Sottosotto', client: 'Politecnico di Milano', access: 'Public', slug: 'sottosotto', still: 'sottosotto.webp', pages: 2 },
+  { name: 'CB3', client: 'Carrefour', access: 'Public', slug: 'cb3', still: 'cb3.webp', pages: 4 },
+  { name: 'ORA', client: 'Politecnico di Milano', access: 'Public', slug: 'ora', still: 'ora.webp', pages: 3 },
+  { name: '+ST', client: 'Politecnico di Milano', access: 'Public', slug: 'plus-st', still: 'plus-st.webp', pages: 4 },
+  { name: 'CON', client: 'Politecnico di Milano', access: 'Public', slug: 'con', still: 'con.webp', pages: 3 },
+  { name: 'TICI', client: 'Politecnico di Milano', access: 'Public', slug: 'tici', still: 'tici.webp', pages: 3 },
+  { name: 'SCARNO', client: 'Personal project', access: 'Public', slug: 'scarno', still: 'scarno.webp', pages: 3 },
+];
+
+// Built, but switched off until they're ready: neither shows, opens or prints
+// while false, and setting one to true brings it back as it was.
+// Earlier work: the older projects under Work, each with its still and deck.
+const SHOW_EARLIER = false;
+// The x-ray view: clicking the name or the title shows the page its bounding
+// boxes. The printout keeps everything open and black on white either way.
+const SHOW_XRAY = false;
+
+// Everything that opens at #/pdf/<slug>.
+const DECKS = SHOW_EARLIER ? [...PROJECTS, ...EARLIER] : PROJECTS;
+
+// Where a project opens: on its video at #/video/<slug> when it has one, on the deck otherwise.
+function projectRoute(p: Project): string {
+  return p.film ? `#/video/${p.slug}` : `#/pdf/${p.slug}`;
+}
+
+// The universities in About: hovering plays a flip through what I made there, the
+// same way the work's videos play. Aalto's link opens the master's thesis itself;
+// the bachelor's booklet at Politecnico was only ever printed.
+const THESIS = {
+  slug: 'thesis',
+  video: 'thesis.mp4',
+  url: 'https://aaltodoc.aalto.fi/items/ae994b1d-59a3-4c8e-ba8e-eea1621d2954',
+};
+const BOOKLET = {
+  slug: 'booklet',
+  video: 'booklet.mp4',
+  url: 'https://www.polimi.it/en/',
+};
 
 const VIDEO_W = 480;
 const VIDEO_H = 287;
@@ -45,6 +102,7 @@ const TAP_MS = 250;
 const SNAKE_CELL = 24;
 
 const EMAIL = 'riccardoluigigrossi@gmail.com';
+const LINKEDIN = 'https://www.linkedin.com/in/riccardo-luigi-grossi-ba3238206/';
 
 const SEARCH =
   typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
@@ -63,23 +121,28 @@ type SunTimes = { rise: number; set: number; offsetMs: number };
 const WEB3FORMS_ACCESS_KEY = 'bb42ece5-f681-4509-ba31-cf132cf08797';
 
 const SHELL =
-  "min-h-screen bg-white dark:bg-black text-black dark:text-white px-8 py-16 font-['Inter:Medium',sans-serif] font-medium text-[19px] tracking-[-0.311px] leading-[24.883px] flex items-center justify-center";
+  "page-shell min-h-screen bg-white dark:bg-black text-black dark:text-white px-8 py-16 font-['Inter:Medium',sans-serif] font-medium text-[19px] tracking-[-0.311px] leading-[24.883px] flex items-center justify-center";
 
-function clampPosition(x: number, y: number): { left: number; top: number } {
+// Every preview is as wide as the rest; one with a ratio of its own keeps it in its height.
+function previewHeight(ratio?: number): number {
+  return ratio ? Math.round(VIDEO_W / ratio) : VIDEO_H;
+}
+
+function clampPosition(x: number, y: number, h = VIDEO_H): { left: number; top: number } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   let left = x + CURSOR_OFFSET;
-  let top = y - VIDEO_H - CURSOR_OFFSET;
+  let top = y - h - CURSOR_OFFSET;
   if (left + VIDEO_W > vw - VIEWPORT_PAD) left = x - VIDEO_W - CURSOR_OFFSET;
   if (left < VIEWPORT_PAD) left = VIEWPORT_PAD;
   if (top < VIEWPORT_PAD) top = y + CURSOR_OFFSET;
-  if (top + VIDEO_H > vh - VIEWPORT_PAD) top = vh - VIDEO_H - VIEWPORT_PAD;
+  if (top + h > vh - VIEWPORT_PAD) top = vh - h - VIEWPORT_PAD;
   return { left, top };
 }
 
-function touchVideoSize(): { w: number; h: number } {
+function touchVideoSize(ratio?: number): { w: number; h: number } {
   const w = Math.min(VIDEO_W, window.innerWidth - VIEWPORT_PAD * 2);
-  return { w, h: Math.round((w * VIDEO_H) / VIDEO_W) };
+  return { w, h: Math.round((w * previewHeight(ratio)) / VIDEO_W) };
 }
 
 function clampPositionAboveRow(
@@ -130,17 +193,29 @@ export default function App() {
   const isNarrow = useIsNarrow();
   useEffect(() => installTabSnake(), []);
   const openProject = hash.startsWith('#/pdf/')
-    ? PROJECTS.find((p) => p.slug === hash.slice('#/pdf/'.length) && p.pages)
+    ? DECKS.find((p) => p.slug === hash.slice('#/pdf/'.length) && p.pages)
+    : undefined;
+  const openFilm = hash.startsWith('#/video/')
+    ? PROJECTS.find((p) => p.slug === hash.slice('#/video/'.length) && p.film)
     : undefined;
   return (
     <>
       <div className={SHELL}>
-        <div className="max-w-2xl w-full" data-snake-text-box>
+        <main className="max-w-2xl w-full" data-snake-text-box>
           <Home routeOpen={hash.startsWith('#/')} />
-        </div>
+        </main>
       </div>
       {hash === '#/snake' && <SnakeGame />}
       {hash === '#/maze' && <MazeGame />}
+      {openFilm && (
+        <VideoOverlay
+          key={openFilm.slug}
+          slug={openFilm.slug}
+          name={openFilm.name}
+          film={openFilm.film!}
+          poster={openFilm.poster!}
+        />
+      )}
       {openProject &&
         (isNarrow ? (
           <PdfViewer
@@ -203,12 +278,85 @@ function listenForActivity(onActivity: () => void): () => void {
 function Home({ routeOpen }: { routeOpen: boolean }) {
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
     about: true,
-    projects: false,
+    projects: true,
     play: false,
     contact: false,
   });
   const toggle = (key: SectionKey) =>
     setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+  const [earlierOpen, setEarlierOpen] = useState(false);
+
+  // Clicking the name or the title opens everything and shows the page its own
+  // bounding boxes, the way an object detector would see it. Clicking again, or
+  // Escape, puts the page back the way it was.
+  const [xray, setXray] = useState(false);
+  const beforeXray = useRef<{ open: Record<SectionKey, boolean>; earlier: boolean } | null>(null);
+  const exitXray = () => {
+    const before = beforeXray.current;
+    if (before) {
+      setOpen(before.open);
+      setEarlierOpen(before.earlier);
+    }
+    beforeXray.current = null;
+    setXray(false);
+  };
+  const toggleXray = () => {
+    // Selecting the name to copy it shouldn't set it off.
+    if (window.getSelection()?.toString()) return;
+    if (xray) {
+      exitXray();
+      return;
+    }
+    beforeXray.current = { open, earlier: earlierOpen };
+    setOpen({ about: true, projects: true, play: true, contact: true });
+    setEarlierOpen(true);
+    setXray(true);
+  };
+
+  // Printed, the page is the x-ray view on paper, whatever is open on screen:
+  // every section, black on white (the print styles leave Play out). It switches
+  // on synchronously in beforeprint, so the printout already has it.
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    // Paper is white: dark mode steps aside for the printout and comes back after.
+    // Remembered once per print, in case beforeprint fires twice.
+    let wasDark: boolean | null = null;
+    const before = () => {
+      if (wasDark === null) wasDark = document.documentElement.classList.contains('dark');
+      document.documentElement.classList.remove('dark');
+      flushSync(() => setPrinting(true));
+    };
+    const after = () => {
+      setPrinting(false);
+      if (wasDark !== null) document.documentElement.classList.toggle('dark', wasDark);
+      wasDark = null;
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  const shownOpen: Record<SectionKey, boolean> = printing
+    ? { about: true, projects: true, play: true, contact: true }
+    : open;
+  const shownEarlier = SHOW_EARLIER && (printing || earlierOpen);
+  const xrayOn = SHOW_XRAY && (printing || xray);
+
+  // A layout effect, so a print's synchronous render carries the class too.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('xray', xrayOn);
+  }, [xrayOn]);
+
+  useEffect(() => {
+    if (!xray) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') exitXray();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [xray]);
 
   // The creature out on its own, eating the page, until the visitor is back.
   const [roam, setRoam] = useState<'off' | 'out'>('off');
@@ -426,9 +574,10 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   // The creature plays eventually: after IDLE_MS of nobody touching anything it
   // does exactly what clicking it does, only crawling in from the side. Any sign
   // of life and the page is back at once. Mouse-and-trackpad screens only: on a
-  // touch screen, sitting still usually just means someone is reading.
+  // touch screen, sitting still usually just means someone is reading. Not in
+  // the x-ray view either: there the page is being looked at, not eaten.
   useEffect(() => {
-    if (!hoverCapable || routeOpen || destroy !== 'idle') return;
+    if (!hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (roam === 'out') return listenForActivity(() => setRoam('off'));
     let timer = 0;
@@ -447,17 +596,31 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
       window.clearTimeout(timer);
       stop();
     };
-  }, [roam, routeOpen, destroy, hoverCapable]);
+  }, [roam, routeOpen, xrayOn, destroy, hoverCapable]);
 
   useEffect(() => {
-    // Opening a game or deck while it's out puts the page back first.
-    if (routeOpen) setRoam('off');
-  }, [routeOpen]);
+    // Opening a game or deck, or the x-ray view, while it's out puts the page back first.
+    if (routeOpen || xrayOn) setRoam('off');
+  }, [routeOpen, xrayOn]);
 
   const openDeck = (slug: string) => {
     setHovered(null);
-    window.location.hash = `#/pdf/${slug}`;
+    const p = DECKS.find((d) => d.slug === slug);
+    window.location.hash = p ? projectRoute(p) : `#/pdf/${slug}`;
   };
+
+  // A link whose preview (a video or a still) follows the cursor while it's over it.
+  // Mouse and trackpad screens only; a click puts it away.
+  const previewOnHover = (slug: string) => ({
+    onMouseEnter: hoverCapable
+      ? (e: React.MouseEvent) => setHovered({ slug, x: e.clientX, y: e.clientY })
+      : undefined,
+    onMouseMove: hoverCapable
+      ? (e: React.MouseEvent) => setHovered({ slug, x: e.clientX, y: e.clientY })
+      : undefined,
+    onMouseLeave: hoverCapable ? () => setHovered(null) : undefined,
+    onClick: () => setHovered(null),
+  });
 
   const startPress = (slug: string, rowRect: DOMRect) => {
     pressStartRef.current = Date.now();
@@ -491,8 +654,18 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   const projectsWithVideo = PROJECTS.filter(
     (p): p is Project & { video: string } => !!p.video,
   );
-  const pos = hovered ? clampPosition(hovered.x, hovered.y) : null;
-  const touchSize = pressing ? touchVideoSize() : null;
+  const hoverVideos: { slug: string; video: string; ratio?: number; access?: Access }[] = [
+    ...projectsWithVideo,
+    THESIS,
+    BOOKLET,
+  ];
+  const hoveredRatio = hoverVideos.find((v) => v.slug === hovered?.slug)?.ratio;
+  const pos = hovered
+    ? clampPosition(hovered.x, hovered.y, previewHeight(hoveredRatio))
+    : null;
+  const touchSize = pressing
+    ? touchVideoSize(hoverVideos.find((v) => v.slug === pressing.slug)?.ratio)
+    : null;
   const touchPos =
     pressing && touchSize
       ? clampPositionAboveRow(pressing.rowRect, touchSize.w, touchSize.h)
@@ -500,10 +673,22 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
   return (
     <>
-      <h1 className="mb-0">{H1_TEXT}</h1>
-      <h2 className="mb-[24.883px]">Digital Product and Service Designer</h2>
+      <h1
+        className="mb-0"
+        style={SHOW_XRAY ? { cursor: 'pointer' } : undefined}
+        onClick={SHOW_XRAY ? toggleXray : undefined}
+      >
+        {H1_TEXT}
+      </h1>
+      <h2
+        className="mb-[24.883px]"
+        style={SHOW_XRAY ? { cursor: 'pointer' } : undefined}
+        onClick={SHOW_XRAY ? toggleXray : undefined}
+      >
+        Digital Product and Service Designer
+      </h2>
 
-      <Section title="About" isOpen={open.about} onToggle={() => toggle('about')}>
+      <Section title="About" isOpen={shownOpen.about} onToggle={() => toggle('about')}>
         <p className="mb-[24.883px]">
           Currently at{' '}
           <a
@@ -524,19 +709,21 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         <p className="mb-[24.883px]">
           I studied at{' '}
           <a
-            href="https://www.aalto.fi/en"
+            href={THESIS.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
+            {...previewOnHover(THESIS.slug)}
           >
             Aalto University
           </a>{' '}
           and{' '}
           <a
-            href="https://www.polimi.it/en/"
+            href={BOOKLET.url}
             target="_blank"
             rel="noopener noreferrer"
             className="underline"
+            {...previewOnHover(BOOKLET.slug)}
           >
             Politecnico di Milano
           </a>
@@ -572,26 +759,26 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
 
       <Section
         title="Work"
-        isOpen={open.projects}
+        isOpen={shownOpen.projects}
         onToggle={() => toggle('projects')}
         count={PROJECTS.length}
       >
-        <div className="projects-wrap">
+        <div className={`projects-wrap${SHOW_EARLIER ? ' mb-[24.883px]' : ''}`}>
           <table className="projects-table aligned-table">
             <colgroup>
               <col className="name-col" />
               <col />
-              <col />
+              <col className="last-col" />
             </colgroup>
             <tbody>
               {PROJECTS.map((p) => {
                 const openable = !!p.pages;
                 let nameCell: React.ReactNode = p.name;
                 if (openable && p.video && hoverCapable) {
-                  // Hovering plays the preview; clicking opens the deck.
+                  // Hovering plays the preview; clicking opens the video, or the deck.
                   nameCell = (
                     <a
-                      href={`#/pdf/${p.slug}`}
+                      href={projectRoute(p)}
                       className="underline"
                       style={{ cursor: 'pointer' }}
                       aria-label={`Open ${p.name}`}
@@ -644,14 +831,19 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
                   );
                 }
                 if (p.access === 'Confidential') {
-                  // Under NDA: hovering swaps the name for an invitation to ask about it.
+                  // Under NDA: hovering swaps the name for an invitation to ask about it,
+                  // and plays the blurred cut of the work beside the cursor.
                   const asking = askAbout === p.slug;
+                  const preview = p.video ? previewOnHover(p.slug) : null;
                   return (
                     <tr
                       key={p.slug}
                       className="row-dim"
                       onPointerEnter={hoverCapable ? () => setAskAbout(p.slug) : undefined}
                       onPointerLeave={hoverCapable ? () => setAskAbout(null) : undefined}
+                      onMouseEnter={preview?.onMouseEnter}
+                      onMouseMove={preview?.onMouseMove}
+                      onMouseLeave={preview?.onMouseLeave}
                       onClick={
                         hoverCapable
                           ? undefined
@@ -686,13 +878,62 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
             </tbody>
           </table>
         </div>
+        {SHOW_EARLIER && (
+          <p
+            role="button"
+            tabIndex={0}
+            aria-expanded={shownEarlier}
+            className={`earlier-toggle ${shownEarlier ? 'mb-[24.883px]' : 'mb-0'}`}
+            onClick={() => setEarlierOpen((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setEarlierOpen((v) => !v);
+              }
+            }}
+          >
+            [Earlier work]
+            {!shownEarlier && <span className="section-count"> {EARLIER.length}</span>}
+          </p>
+        )}
+        {shownEarlier && (
+          <div className="projects-wrap">
+            <table className="projects-table aligned-table">
+              <colgroup>
+                <col className="name-col" />
+                <col />
+                <col className="last-col" />
+              </colgroup>
+              <tbody>
+                {EARLIER.map((p) => (
+                  <tr key={p.slug}>
+                    <td>
+                      {/* Hovering shows the still, like the videos above; clicking opens the deck. */}
+                      <a
+                        href={`#/pdf/${p.slug}`}
+                        className="underline"
+                        aria-label={`Open ${p.name}`}
+                        {...previewOnHover(p.slug)}
+                      >
+                        {p.name}
+                      </a>
+                    </td>
+                    <td>{p.client}</td>
+                    <td style={{ userSelect: 'none' }}>{p.access}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Section>
 
       <Section
         title="Play"
-        isOpen={open.play}
+        isOpen={shownOpen.play}
         onToggle={() => toggle('play')}
         count={GAME_COUNT}
+        className="no-print"
       >
         <p className="mb-[24.883px]">
           Enough about work? Slow down and enjoy my minigames.
@@ -742,9 +983,11 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         </p>
       </Section>
 
-      <Section title="Connect" isOpen={open.contact} onToggle={() => toggle('contact')}>
+      <Section title="Connect" isOpen={shownOpen.contact} onToggle={() => toggle('contact')}>
         <ConnectLine />
-        <NoteField />
+        <div className="no-print">
+          <NoteField />
+        </div>
       </Section>
 
       {showKeys && (
@@ -758,42 +1001,87 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         </div>
       )}
 
-      {projectsWithVideo.map((p) => {
+      {hoverVideos.map((p) => {
+        // Touch screens have no hover to play the confidential cuts, so they don't load them.
+        if (p.access === 'Confidential' && !hoverCapable) return null;
         const hoverActive = hoverCapable && hovered?.slug === p.slug && pos !== null;
         const touchActive =
           !hoverCapable && pressing?.slug === p.slug && touchPos !== null && touchSize !== null;
         const active = hoverActive || touchActive;
         const width = touchActive ? touchSize!.w : VIDEO_W;
-        const height = touchActive ? touchSize!.h : VIDEO_H;
+        const height = touchActive ? touchSize!.h : previewHeight(p.ratio);
         const placement = hoverActive
           ? { left: pos!.left, top: pos!.top, opacity: 1 }
           : touchActive
           ? { left: touchPos!.left, top: touchPos!.top, opacity: 1 }
           : { left: -99999, top: -99999, opacity: 0 };
         return (
-          <video
-            key={p.slug}
-            ref={(el) => {
-              videoRefs.current[p.slug] = el;
-            }}
-            src={`/videos/${p.video}`}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            style={{
-              position: 'fixed',
-              width,
-              height,
-              objectFit: 'cover',
-              pointerEvents: 'none',
-              zIndex: 50,
-              boxShadow: active ? '0 8px 32px rgba(0, 0, 0, 0.25)' : undefined,
-              ...placement,
-            }}
-          />
+          <Fragment key={p.slug}>
+            <video
+              ref={(el) => {
+                videoRefs.current[p.slug] = el;
+              }}
+              src={`/videos/${p.video}`}
+              muted
+              loop
+              playsInline
+              preload="auto"
+              style={{
+                position: 'fixed',
+                width,
+                height,
+                objectFit: 'cover',
+                pointerEvents: 'none',
+                zIndex: 50,
+                boxShadow: active ? '0 8px 32px rgba(0, 0, 0, 0.25)' : undefined,
+                ...placement,
+              }}
+            />
+            {/* The work under NDA says so, in the middle of its blur. */}
+            {p.access === 'Confidential' && (
+              <div
+                className="confidential-label no-print"
+                aria-hidden="true"
+                style={{ position: 'fixed', width, height, zIndex: 51, ...placement }}
+              >
+                <span>[Confidential]</span>
+              </div>
+            )}
+          </Fragment>
         );
       })}
+      {/* Loaded as soon as the list opens, so the first hover isn't a blank. */}
+      {hoverCapable &&
+        shownOpen.projects &&
+        shownEarlier &&
+        EARLIER.map((p) => {
+          const active = hovered?.slug === p.slug && pos !== null;
+          return (
+            <img
+              key={p.slug}
+              src={`/stills/${p.still}`}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              style={{
+                position: 'fixed',
+                width: VIDEO_W,
+                height: VIDEO_H,
+                objectFit: 'cover',
+                pointerEvents: 'none',
+                zIndex: 50,
+                background: '#fff',
+                // The videos' shadow, plus a hairline so white still has an edge on white.
+                boxShadow: active
+                  ? '0 8px 32px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06)'
+                  : undefined,
+                ...(active
+                  ? { left: pos!.left, top: pos!.top, opacity: 1 }
+                  : { left: -99999, top: -99999, opacity: 0 }),
+              }}
+            />
+          );
+        })}
       <AsciiWeather kind={activeSky} daylight={daylight} />
       {roam === 'out' && !routeOpen && destroy === 'idle' && <SnakeDestroy fromSide />}
       {destroy === 'falling' && (
@@ -943,6 +1231,7 @@ function Section({
   isOpen,
   onToggle,
   count,
+  className,
   children,
 }: {
   title: string;
@@ -950,10 +1239,11 @@ function Section({
   onToggle: () => void;
   // Shown quietly next to a closed heading, so there's a reason to open it.
   count?: number;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="mb-[24.883px]">
+    <section className={className ? `mb-[24.883px] ${className}` : 'mb-[24.883px]'}>
       <h2
         onClick={onToggle}
         style={{ cursor: 'pointer', userSelect: 'none' }}
@@ -963,7 +1253,7 @@ function Section({
         {!isOpen && count !== undefined && <span className="section-count"> {count}</span>}
       </h2>
       {isOpen && <div style={{ paddingLeft: 20 }}>{children}</div>}
-    </div>
+    </section>
   );
 }
 
@@ -987,26 +1277,34 @@ function ConnectLine() {
   const subject = `${word[0].toUpperCase()}${word.slice(1)} from your site`;
   return (
     <p className="mb-0">
-      Say {word} to me with an{' '}
-      <a
-        href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}
-        className="underline"
-        onPointerEnter={() => setHeld(true)}
-        onPointerLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-      >
-        email
-      </a>{' '}
-      or connect with me on{' '}
-      <a
-        href="https://www.linkedin.com/in/riccardo-luigi-grossi-ba3238206/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline"
-      >
-        LinkedIn
-      </a>
+      <span className="screen-only">
+        Say {word} to me with an{' '}
+        <a
+          href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}
+          className="underline"
+          onPointerEnter={() => setHeld(true)}
+          onPointerLeave={() => setHeld(false)}
+          onFocus={() => setHeld(true)}
+          onBlur={() => setHeld(false)}
+        >
+          email
+        </a>{' '}
+        or connect with me on{' '}
+        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="underline">
+          LinkedIn
+        </a>
+      </span>
+      {/* On paper a link can't be clicked, so the address and the name are written out. */}
+      <span className="print-only">
+        Say hi to me at{' '}
+        <a href={`mailto:${EMAIL}`} className="underline">
+          {EMAIL}
+        </a>{' '}
+        or connect with me on LinkedIn at{' '}
+        <a href={LINKEDIN} className="underline">
+          Riccardo Luigi Grossi
+        </a>
+      </span>
       .
     </p>
   );
