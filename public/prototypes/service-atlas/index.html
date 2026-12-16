@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABB Service Atlas Prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --text: #161616;
+    --text-2: #525252;
+    --text-3: #6f6f6f;
+    --border: #e0e0e0;
+    --link: #0f62fe;
+    --abb: #ff000f;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 56px 32px 72px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .brand .mark { width: 4px; height: 28px; background: var(--abb); }
+  .brand span { font-size: 14px; letter-spacing: 0.16px; color: var(--text-2); }
+  h1 { font-size: 42px; line-height: 50px; font-weight: 300; margin: 0; letter-spacing: 0; }
+  .lede { font-size: 16px; line-height: 24px; color: var(--text-2); max-width: 620px; margin: 12px 0 0; }
+  .meta { font-size: 12px; line-height: 16px; letter-spacing: 0.32px; color: var(--text-3); text-align: right; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .card { background: var(--surface); display: flex; flex-direction: column; outline: 1px solid transparent; transition: outline-color 160ms var(--ease), transform 320ms var(--ease), box-shadow 320ms var(--ease); }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(22, 22, 22, 0.10); }
+  .thumb { position: relative; aspect-ratio: 1280 / 1024; background: #1e1e1e; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transition: transform 700ms var(--ease); }
+  .card:hover .thumb img { transform: scale(1.025); }
+  .tagline { display: flex; align-items: center; gap: 10px; }
+  .idx { font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.32px; color: var(--text-3); }
+  .body { padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .role { display: inline-flex; font-size: 12px; line-height: 16px; letter-spacing: 0.32px; padding: 4px 8px; border-radius: 24px; background: #e0e0e0; color: #161616; }
+  .role.se { background: #d0e2ff; color: #0043ce; }
+  .role.spm { background: #e8daff; color: #6929c4; }
+  .role.cust { background: #a7f0ba; color: #0e6027; }
+  h2 { font-size: 22px; line-height: 28px; font-weight: 400; margin: 2px 0 0; }
+  .body p { margin: 0; font-size: 14px; line-height: 20px; letter-spacing: 0.16px; color: var(--text-2); }
+  .actions { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px; min-width: 190px; padding: 12px 14px 12px 16px; font-size: 14px; line-height: 18px; letter-spacing: 0.16px; background: #0f62fe; color: #fff; transition: background-color 110ms; }
+  .btn:hover { background: #0050e6; }
+  .btn.ghost { background: transparent; color: var(--link); outline: 1px solid #0f62fe; outline-offset: -1px; }
+  .btn.ghost:hover { background: #e5f6ff; }
+  .btn svg { flex: none; }
+  footer { margin-top: 36px; font-size: 12px; line-height: 16px; letter-spacing: 0.32px; color: var(--text-3); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  kbd { font-family: "IBM Plex Mono", monospace; font-size: 11px; background: #e0e0e0; padding: 1px 5px; border-radius: 2px; color: var(--text); }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 32px; line-height: 40px; } .meta { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand"><div class="mark"></div><span>ABB Motion, Service Atlas</span></div>
+      <h1>Service Atlas prototypes</h1>
+      <p class="lede">Interactive HTML versions of four flows from the Figma file: offering exploration and service cards for Sales Engineers, the analytics dashboard for Service Product Managers, and the customer-facing Portfolio Visualizer for both roles.</p>
+    </div>
+    <div class="meta">Best viewed full screen<br>Designed at 1280 x 1024</div>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="01-portfolio-tool-sales/index.html">
+      <div class="thumb"><img src="shared/thumbs/01.png" alt="Portfolio Tool for Sales Engineers"></div>
+      <div class="body">
+        <div class="tagline"><span class="idx">01</span><span class="role se">Sales Engineer</span></div>
+        <h2>Portfolio Tool: offering exploration</h2>
+        <p>Read an update, filter services by customer values, open service cards and compare two offerings side by side.</p>
+        <div class="actions"><span class="btn">Open prototype <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10L18 6z"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="card" href="02-portfolio-tool-service/index.html">
+      <div class="thumb"><img src="shared/thumbs/02.png" alt="Portfolio Tool for Service Product Managers"></div>
+      <div class="body">
+        <div class="tagline"><span class="idx">02</span><span class="role spm">Service Product Manager</span></div>
+        <h2>Portfolio Tool: performance dashboard</h2>
+        <p>Service analytics, geographic sales, segments and scenarios, with in-place editing of the customer values a service covers.</p>
+        <div class="actions"><span class="btn">Open prototype <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10L18 6z"/></svg></span></div>
+      </div>
+    </a>
+
+    <a class="card" href="03-portfolio-visualizer-sales/index.html">
+      <div class="thumb"><img src="shared/thumbs/03.png" alt="Portfolio Visualizer for customer meetings"></div>
+      <div class="body">
+        <div class="tagline"><span class="idx">03</span><span class="role cust">Customer-facing, Sales</span></div>
+        <h2>Portfolio Visualizer: relations map and graphs</h2>
+        <p>A visual map of how services relate to values, scenarios and drives, with cartesian and radar views for live customer conversations.</p>
+        <div class="actions"><span class="btn">Open prototype <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10L18 6z"/></svg></span></div>
+      </div>
+    </a>
+
+    <div class="card">
+      <a class="thumb" href="04-portfolio-visualizer-service/index.html"><img src="shared/thumbs/04.png" alt="Portfolio Visualizer for Service Product Managers"></a>
+      <div class="body">
+        <div class="tagline"><span class="idx">04</span><span class="role spm">Service Product Manager</span></div>
+        <h2>Portfolio Visualizer: services</h2>
+        <p>The same visual language from the service side: explore the portfolio, then switch to My service to tune how strongly a service covers each value.</p>
+        <div class="actions">
+          <a class="btn" href="04-portfolio-visualizer-service/index.html">Explore flow <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10L18 6z"/></svg></a>
+          <a class="btn ghost" href="04-portfolio-visualizer-service/index.html#flow-5">My service flow <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M18 6l-1.43 1.39L24.15 15H4v2h20.15l-7.58 7.57L18 26l10-10L18 6z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Inside a prototype: move the pointer to the bottom edge for the toolbar, press <kbd>R</kbd> to restart. Clicking an empty area highlights what is clickable.</span>
+    <span>All drive and service names are anonymized.</span>
+  </footer>
+</div>
+</body>
+</html>

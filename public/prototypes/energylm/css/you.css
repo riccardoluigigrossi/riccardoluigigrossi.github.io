@@ -1,0 +1,306 @@
+/* =========================================================
+   EnergyLM prototype - YOU section (prefix yo-)
+   Values follow the Figma frames 17:708 and 21:5209 ... 21:5834.
+   ========================================================= */
+
+/* Scroll height = Figma frame height: .yo-page carries the bottom space */
+/* Hairlines: Chrome floors border widths to whole CSS px (0.613px paints as 1px
+   and adds layout height), so the Figma 0.613px strokes are drawn as inset
+   shadows instead. Paddings then include the stroke (Figma strokes are inside). */
+.yo-view .view-scroll { padding-bottom: 0; }
+.yo-view .yo-page { position: relative; min-height: 100%; }
+
+/* ---------- Headers ---------- */
+.yo-view .yo-head {
+  position: relative;
+  height: calc(196.562px + var(--top-inset));
+  padding: calc(103.97px + var(--top-inset)) 24px 0;
+  background: #fff;
+  box-shadow: inset 0 -0.613px 0 #f5f5f5;
+}
+.yo-view .yo-head--tall { height: calc(204.558px + var(--top-inset)); }
+.yo-view .yo-head--root { height: calc(148.58px + var(--top-inset)); padding-top: calc(47.99px + var(--top-inset)); }
+.yo-view .yo-h1 {
+  font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: 0.3955px;
+  color: #000; white-space: nowrap;
+}
+.yo-view .yo-sub {
+  margin-top: 8px;
+  font-weight: 400; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: rgba(0, 0, 0, 0.7); white-space: nowrap;
+}
+.yo-view .yo-head--ink .yo-h1 { color: #171717; }
+.yo-view .yo-head--ink .yo-sub { color: #525252; }
+
+.yo-view .yo-back {
+  position: absolute; left: 16px; top: calc(47.99px + var(--top-inset));
+  width: 39.987px; height: 39.987px; border-radius: 999px;
+  display: grid; place-items: center;
+  transition: background-color 180ms ease, transform 180ms var(--ease-out);
+}
+.yo-view .yo-back img { width: 23.996px; height: 23.996px; }
+.yo-view .yo-back:active { background: rgba(0, 0, 0, 0.06); transform: scale(0.92); }
+
+/* ---------- Body + sections ---------- */
+.yo-view .yo-body { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+.yo-view .yo-body--list { gap: 12px; }
+.yo-view .yo-sec { display: flex; flex-direction: column; gap: 12px; }
+.yo-view .yo-label {
+  height: 19.993px; padding-left: 8px;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #737373; white-space: nowrap;
+}
+.yo-view .yo-stack { display: flex; flex-direction: column; gap: 8px; }
+.yo-view .yo-stack--12 { gap: 12px; }
+.yo-view .yo-card {
+  background: #fff;
+  box-shadow: inset 0 0 0 0.613px #e5e5e5;
+  border-radius: 24px;
+}
+
+/* ---------- Root rows (components 218:2995 ... 218:3000) ---------- */
+.yo-view .yo-row {
+  display: flex; align-items: center; gap: 15.99px;
+  width: 100%; height: 85.201px; padding: 0 20.603px;
+  background: #fff; box-shadow: inset 0 0 0 0.613px #e5e5e5; border-radius: 24px;
+  text-align: left;
+}
+.yo-view .yo-row:active { background: #fcfcfc; }
+.yo-view .yo-tile {
+  flex: none; width: 43.989px; height: 43.989px; border-radius: 16px;
+  display: grid; place-items: center;
+}
+.yo-view .yo-tile img { width: 19.993px; height: 19.993px; }
+.yo-view .yo-row-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.yo-view .yo-row-t {
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: #171717; white-space: nowrap;
+}
+.yo-view .yo-row-s {
+  font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #737373; white-space: nowrap;
+}
+.yo-view .yo-chev { flex: none; width: 19.993px; height: 19.993px; transition: transform 180ms var(--ease-out); }
+.yo-view .yo-row:active .yo-chev { transform: translateX(2px); }
+
+.yo-view .yo-signout {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; height: 65.208px;
+  background: #fff; box-shadow: inset 0 0 0 0.613px #e5e5e5; border-radius: 24px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: #525252;
+}
+.yo-view .yo-signout img { width: 19.993px; height: 19.993px; }
+.yo-view .yo-signout:active { background: #f5f5f5; }
+
+/* ---------- Saved insight + note cards ---------- */
+.yo-view .yo-ins { border-radius: 32px; padding: 24px; }
+.yo-view .yo-note { border-radius: 24px; padding: 24px; }
+.yo-view .yo-chip {
+  display: inline-flex; align-items: center; height: 27.979px; padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 500; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+.yo-view .yo-ins .yo-ins-p { margin-top: 12px; }
+/* Figma places these multi-line texts slightly off their CSS line boxes
+   (text nodes at top -0.94px for 26px leading, +1.06px for 22.75px leading) */
+.yo-view .yo-ins-p, .yo-view .yo-intro-p { position: relative; top: -0.94px; }
+.yo-view .yo-info-p, .yo-view .yo-ex-p { position: relative; top: 1.06px; }
+.yo-view .yo-ins-p {
+  font-weight: 400; font-size: 16px; line-height: 26px; letter-spacing: -0.3125px;
+  color: #000; max-width: 100%;
+}
+.yo-view .yo-foot {
+  margin-top: 16px; height: 32.604px; padding-top: 6.613px;
+  box-shadow: inset 0 0.613px 0 rgba(0, 0, 0, 0.1);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.yo-view .yo-foot-cat {
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.yo-view .yo-foot-cat.is-muted { color: rgba(0, 0, 0, 0.4); }
+.yo-view .yo-foot-date {
+  margin-top: 2px; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.4); white-space: nowrap;
+}
+
+/* ---------- Intro card ---------- */
+.yo-view .yo-intro { border-radius: 32px; padding: 31.99px; }
+.yo-view .yo-intro-t {
+  font-weight: 600; font-size: 24px; line-height: 30px; letter-spacing: 0.0703px; color: #000;
+}
+.yo-view .yo-intro-p {
+  margin-top: 12px;
+  font-size: 16px; line-height: 26px; letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Radio group (149:4573) ---------- */
+.yo-view .yo-radios { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.yo-view .yo-opt {
+  position: relative;
+  display: flex; align-items: center;
+  width: 100%; height: 85.201px; padding: 0 20.603px;
+  background: #fff; box-shadow: inset 0 0 0 0.613px #e5e5e5; border-radius: 24px;
+  text-align: left;
+  transition: background-color 200ms ease;
+}
+.yo-view .yo-radios > .yo-opt:active { background: #f5f5f5; }
+.yo-view .yo-opt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.yo-view .yo-opt-t {
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: #171717; white-space: nowrap;
+}
+.yo-view .yo-opt-s {
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #737373; white-space: nowrap;
+}
+.yo-view .yo-ring {
+  flex: none; width: 19.993px; height: 19.993px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.838px #d4d4d4;
+  display: grid; place-items: center;
+}
+.yo-view .yo-dot {
+  width: 11.998px; height: 11.998px; border-radius: 50%; background: #fff;
+  transform: scale(0);
+  transition: transform 300ms var(--ease-out);
+}
+/* Selected layer: inverted copy of the rows, clipped to the selected row */
+.yo-view .yo-ink {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+  clip-path: inset(calc(var(--sel, 0) * 93.201px) 0 calc((var(--n, 3) - 1 - var(--sel, 0)) * 93.201px) 0 round 24px);
+  transition: clip-path 300ms var(--ease-out);
+}
+.yo-view .yo-ink .yo-opt { background: #171717; box-shadow: none; }
+.yo-view .yo-ink .yo-opt-t { color: #fff; }
+.yo-view .yo-ink .yo-opt-s { color: rgba(255, 255, 255, 0.7); }
+.yo-view .yo-ink .yo-ring { box-shadow: inset 0 0 0 1.838px #fff; }
+.yo-view .yo-ink .yo-opt.is-sel .yo-dot { transform: scale(1); transition-delay: 60ms; }
+
+/* ---------- Switch rows (131:2202) ---------- */
+.yo-view .yo-tog {
+  display: flex; align-items: center;
+  height: 105.194px; padding: 0 20.603px;
+  background: #fff; box-shadow: inset 0 0 0 0.613px #e5e5e5; border-radius: 24px;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.yo-view .yo-tog-txt { flex: none; width: 256.236px; display: flex; flex-direction: column; }
+.yo-view .yo-tog-s {
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #737373;
+}
+.yo-view .yo-switch {
+  position: relative; flex: none;
+  width: 47.992px; height: 27.998px; border-radius: 999px;
+  background: #e5e5e5;
+  transition: background-color 300ms var(--ease-out);
+}
+.yo-view .yo-switch[aria-checked="true"] { background: #171717; }
+.yo-view .yo-knob {
+  position: absolute; left: 4px; top: 4px;
+  width: 19.993px; height: 19.993px; border-radius: 999px; background: #fff;
+  transition: transform 300ms var(--ease-out);
+}
+.yo-view .yo-switch[aria-checked="true"] .yo-knob { transform: translateX(20px); }
+.yo-view .yo-tog:active .yo-knob { transform: scale(0.92); }
+.yo-view .yo-tog:active .yo-switch[aria-checked="true"] .yo-knob { transform: translateX(20px) scale(0.92); }
+
+/* ---------- Example insight (Insight preferences) ---------- */
+.yo-view .yo-ex {
+  position: relative; overflow: hidden;
+  background: #fee685; border-radius: 24px; padding: 24px;
+}
+.yo-view .yo-ex-k {
+  font-weight: 500; font-size: 12px; line-height: 16px; color: rgba(0, 0, 0, 0.5); white-space: nowrap;
+}
+.yo-view .yo-ex-h {
+  margin-top: 8px; width: 245px;
+  font-weight: 600; font-size: 20px; line-height: 25px; letter-spacing: -0.4492px; color: #000;
+}
+.yo-view .yo-ex-p {
+  margin-top: 8px; width: 297px;
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.7);
+}
+.yo-view .yo-ex-ghost { position: absolute; left: 24px; margin-top: 0; pointer-events: none; }
+
+/* ---------- Info lists (Data sources, Privacy) ---------- */
+.yo-view .yo-info { padding: 24.613px; }
+.yo-view .yo-info-t {
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: #171717; white-space: nowrap;
+}
+.yo-view .yo-info-p {
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px; color: #525252;
+  max-width: calc(100% + 1px);
+}
+.yo-view .yo-info-item .yo-info-p { margin-top: 4px; }
+.yo-view .yo-sep { height: 0.996px; background: #e5e5e5; margin: 16px 0; }
+
+/* Connected device (226:3474) */
+.yo-view .yo-dev { margin-bottom: -0.99px; display: flex; align-items: flex-start; gap: 15.99px; padding: 20.603px; }
+.yo-view .yo-dev-main { flex: 1; min-width: 0; min-height: 159.927px; }
+.yo-view .yo-dev-top { display: flex; align-items: center; justify-content: space-between; min-height: 47.992px; }
+.yo-view .yo-dev-name {
+  width: 123px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px; color: #171717;
+}
+.yo-view .yo-ok {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  width: 95.102px; height: 19.974px; padding: 0 8px;
+  border-radius: 999px; background: #d0fae5;
+  font-weight: 500; font-size: 12px; line-height: 16px; color: #007a55; white-space: nowrap;
+}
+.yo-view .yo-ok img { width: 11.998px; height: 11.998px; }
+.yo-view .yo-dev-desc {
+  margin-top: 4px; width: 217px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #737373;
+}
+.yo-view .yo-kv { margin: 4px 0 0; display: flex; flex-direction: column; gap: 3.99px; }
+.yo-view .yo-kv div { display: flex; justify-content: space-between; height: 15.991px; }
+.yo-view .yo-kv dt { font-size: 12px; line-height: 16px; color: #525252; }
+.yo-view .yo-kv dd { margin: 0; font-weight: 500; font-size: 12px; line-height: 16px; color: #171717; text-align: right; }
+
+/* Principles cards */
+.yo-view .yo-prin { display: flex; align-items: flex-start; gap: 15.99px; padding: 24.613px; }
+.yo-view .yo-prin-txt { flex: 1; min-width: 0; }
+.yo-view .yo-prin-txt .yo-info-p { margin-top: 8px; }
+
+/* AI card */
+.yo-view .yo-ai { padding: 24.613px; }
+.yo-view .yo-ai .yo-info-p + .yo-info-p { margin-top: 16px; }
+
+/* Your control rows */
+.yo-view .yo-ctl {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; height: 85.201px; padding: 0 20.603px;
+  background: #fff; box-shadow: inset 0 0 0 0.613px #e5e5e5; border-radius: 24px;
+  text-align: left;
+}
+.yo-view .yo-ctl:active { background: #fcfcfc; }
+.yo-view .yo-ctl-ico { flex: none; width: 19.993px; height: 19.993px; }
+.yo-view .yo-ctl-act {
+  flex: none;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #171717; text-align: center; white-space: nowrap;
+}
+.yo-view .yo-ctl--danger .yo-row-t,
+.yo-view .yo-ctl--danger .yo-ctl-act { color: #e7000b; }
+/* Pause / Resume crossfade */
+.yo-view .yo-swap { display: grid; justify-items: end; }
+.yo-view .yo-swap > span {
+  grid-area: 1 / 1;
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.yo-view .yo-swap-b { opacity: 0; transform: translateY(6px); }
+.yo-view .yo-ctl.is-paused .yo-swap-a { opacity: 0; transform: translateY(-6px); }
+.yo-view .yo-ctl.is-paused .yo-swap-b { opacity: 1; transform: none; }
+
+/* Legal links */
+.yo-view .yo-legal { padding: 20.603px; display: flex; flex-direction: column; gap: 8px; }
+.yo-view .yo-legal .yo-sep { margin: 0; }
+.yo-view .yo-legal-a {
+  display: flex; align-items: center; height: 35.984px;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #171717;
+  white-space: nowrap;
+  transition: opacity 160ms ease;
+}
+.yo-view .yo-legal-a:active { opacity: 0.5; }

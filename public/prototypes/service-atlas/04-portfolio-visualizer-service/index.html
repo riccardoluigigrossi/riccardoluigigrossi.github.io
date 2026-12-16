@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Visualizer - Services</title>
+<link rel="stylesheet" href="../shared/proto.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="proto-viewport"><div class="proto-frame">
+  <div class="proto-stage" data-w="1280" data-h="1024" data-title="Portfolio Visualizer - Services">
+
+    <!-- ================= Canvas (relations map / graphs) ================= -->
+    <div class="canvas" id="canvas">
+      <div class="map" id="map">
+        <div class="legend" id="legend1" aria-hidden="true">
+          <span class="legend__row"><i style="background:#da1e28"></i>Repair</span>
+          <span class="legend__row"><i style="background:#0f62fe"></i>Modernization</span>
+          <span class="legend__row"><i style="background:#f1c21b"></i>Maintenance</span>
+        </div>
+        <div class="blobs" id="blobs"></div>
+        <svg class="vec" id="linkSvg" width="1280" height="1024" viewBox="0 0 1280 1024" aria-hidden="true"></svg>
+        <svg class="vec axes" id="axesSvg" width="1280" height="1024" viewBox="0 0 1280 1024" aria-hidden="true">
+          <defs>
+            <marker id="arrowHead" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M2 1.5 L10 6 L2 10.5" fill="none" stroke="#c6c6c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+          <line id="axisY" x1="777" y1="929.5" x2="777" y2="95" stroke="#c6c6c6" stroke-width="2" marker-end="url(#arrowHead)"/>
+          <line id="axisX" x1="359.5" y1="512" x2="1194" y2="512" stroke="#c6c6c6" stroke-width="2" marker-end="url(#arrowHead)"/>
+        </svg>
+        <div class="axis-label" id="axisLabelY" style="left:848px;top:94px">Sustainability</div>
+        <div class="axis-label" id="axisLabelX" style="left:1135px;top:530px">Cost-effectiveness</div>
+        <div class="nodes" id="nodes"></div>
+      </div>
+
+      <div class="radar" id="radar" aria-hidden="true">
+        <div class="legend legend--radar">
+          <span class="legend__row"><i style="background:#da1e28"></i>Spare Parts</span>
+          <span class="legend__row"><i style="background:#0f62fe"></i>Reconditioning</span>
+          <span class="legend__row"><i style="background:#f1c21b"></i>Preventive Maintenance</span>
+          <span class="legend__row"><i style="background:#198038"></i>Predictive Maintenance</span>
+        </div>
+        <svg class="vec" width="1280" height="1024" viewBox="0 0 1280 1024">
+          <g class="radar__grid" fill="none" stroke="#c6c6c6" stroke-width="2" stroke-linejoin="round">
+            <polygon points="777,479 838,523.5 814.5,595 739.5,595 716,523.5"/>
+            <polygon points="777.5,415 899,503 852.5,646 702.5,646 656,503"/>
+            <polygon points="777.5,351 960,483.5 890.5,698 664.5,698 595,483.5"/>
+            <polygon points="777.5,287 1021,464 928,750 627,750 534,464"/>
+            <line x1="777" y1="543" x2="777" y2="223"/>
+            <line x1="777" y1="543" x2="1082" y2="444"/>
+            <line x1="777" y1="543" x2="966" y2="802"/>
+            <line x1="777" y1="543" x2="589" y2="802"/>
+            <line x1="777" y1="543" x2="473" y2="444"/>
+            <polygon points="777.5,223 1082,444 965.5,802 589.5,802 473,444"/>
+          </g>
+          <g class="radar__series" stroke-width="3" stroke-linejoin="round">
+            <polygon points="777.5,222.5 1020.5,464 928,749.5 589.5,802 473,444" fill="rgba(25,128,56,0.1)" stroke="#198038"/>
+            <polygon points="777.5,287 1021,464 890,698.5 627,749.5 534.5,464" fill="rgba(241,194,27,0.1)" stroke="#f1c21b"/>
+            <polygon points="777,286.5 1020.5,463.5 928,749.5 626.5,749.5 595.5,483.5" fill="rgba(15,98,254,0.1)" stroke="#0f62fe"/>
+            <polygon points="777.5,415 1020.5,463.5 928,749.5 625.5,749.5 716.5,523" fill="rgba(218,30,40,0.1)" stroke="#da1e28"/>
+          </g>
+        </svg>
+        <div class="axis-label" style="left:778px;top:188px">Sustainability</div>
+        <div class="axis-label" style="left:1142px;top:416px">Cost-effectiveness</div>
+        <div class="axis-label" style="left:983px;top:816px">Quality</div>
+        <div class="axis-label" style="left:572.5px;top:816px">Safety</div>
+        <div class="axis-label" style="left:428px;top:415px">Proactiveness</div>
+      </div>
+
+      <div class="graph-hint" id="graphHint">Set parameters to show graph</div>
+
+      <!-- Flow 2 hover cards (service tooltips) -->
+      <div class="ttip" id="ttipRecon" data-hotspot>
+        <span class="ttip__caret"></span>
+        <div class="ttip__tile"><p class="ttip__title">Reconditioning</p><p class="ttip__sub">Recovery: Workshops</p></div>
+        <p class="ttip__desc">Improved performance with replacement of key components of functionable drive</p>
+        <p class="ttip__h" style="top:160px">Drive Families</p>
+        <div class="tagrow" style="left:16px;top:185px"><span class="tag tag--gray" style="width:61px">XYZ123</span><span class="tag tag--gray" style="width:61px">XYZ456</span></div>
+        <p class="ttip__h" style="top:221px">Customer Values</p>
+        <div class="tagrow" style="left:16px;top:246px;width:270px"><span class="tag tag--blue" style="width:73px">Reliability</span><span class="tag tag--blue" style="width:52px">Safety</span><span class="tag tag--blue" style="width:96px">Proactiveness</span><span class="tag tag--blue" style="width:57px">Quality</span><span class="tag tag--blue is-dim" style="width:96px">Peace of Mind</span><span class="tag tag--blue is-dim" style="width:96px">Cost-effective</span></div>
+      </div>
+      <div class="ttip" id="ttipPM" data-hotspot>
+        <span class="ttip__caret"></span>
+        <div class="ttip__tile"><p class="ttip__title">Preventive Maintenance</p><p class="ttip__sub">Planned</p></div>
+        <p class="ttip__desc">Optimized equipment lifetime, minimized unplanned downtime</p>
+        <p class="ttip__h" style="top:160px">Drive Families</p>
+        <div class="tagrow" style="left:14px;top:185px"><span class="tag tag--gray" style="width:61px">XYZ123</span><span class="tag tag--yellow" style="width:61px">XYZ456</span></div>
+        <p class="ttip__h" style="top:221px">Customer Values</p>
+        <div class="tagrow" style="left:14px;top:246px;width:300px"><span class="tag tag--blue" style="width:73px">Reliability</span><span class="tag tag--blue" style="width:81px">Fast &amp; Easy</span><span class="tag tag--blue" style="width:96px">Proactiveness</span><span class="tag tag--blue is-dim" style="width:96px">Peace of Mind</span><span class="tag tag--blue is-dim" style="width:96px">Cost-effective</span><span class="tag tag--blue is-dim" style="width:83px">Sustainable</span></div>
+      </div>
+      <!-- Flow 5 service tooltip with trend chart -->
+      <div class="ttip ttip--chart" id="ttipChart" data-hotspot>
+        <span class="ttip__caret"></span>
+        <div class="ttip__tile"><p class="ttip__title">Preventive Maintenance</p><p class="ttip__sub">Planned</p></div>
+        <p class="ttip__desc">Optimized equipment lifetime, minimized unplanned downtime</p>
+        <svg class="ttip__chart" width="345" height="311" viewBox="0 0 345 311" aria-hidden="true">
+          <g stroke="#000" stroke-width="1">
+            <line x1="25" y1="158" x2="25" y2="295" stroke-opacity="0.3"/><line x1="51" y1="158" x2="51" y2="295" stroke-opacity="0.1"/>
+            <line x1="78" y1="158" x2="78" y2="295" stroke-opacity="0.3"/><line x1="105" y1="158" x2="105" y2="295" stroke-opacity="0.1"/>
+            <line x1="131" y1="158" x2="131" y2="295" stroke-opacity="0.3"/><line x1="159" y1="158" x2="159" y2="295" stroke-opacity="0.1"/>
+            <line x1="185" y1="158" x2="185" y2="295" stroke-opacity="0.3"/><line x1="212" y1="158" x2="212" y2="295" stroke-opacity="0.1"/>
+            <line x1="239" y1="158" x2="239" y2="295" stroke-opacity="0.3"/><line x1="265" y1="158" x2="265" y2="295" stroke-opacity="0.1"/>
+            <line x1="293" y1="158" x2="293" y2="295" stroke-opacity="0.3"/><line x1="318" y1="158" x2="318" y2="295" stroke-opacity="0.1"/>
+          </g>
+          <polygon class="chart-area" points="25,294 51.5,245 78,254.5 105,250.5 131.5,210 159,228 185.5,228 212,215 239,215 265.5,191.5 293,196.5 318,191.5 318,294" fill="rgba(0,67,206,0.4)" stroke="#0043ce" stroke-width="1" stroke-linejoin="round"/>
+          <polygon class="chart-area" points="25,294 51.5,268 78,268 105,259 131.5,268.5 159,240.5 185.5,245 212,241.5 239,241.5 265.5,227.5 293,259 318,252 318,294" fill="#ff9999" stroke="#ff0000" stroke-width="1" stroke-linejoin="round"/>
+          <line x1="13" y1="227" x2="329" y2="227" stroke="#ff0000" stroke-width="1" stroke-dasharray="2 2"/>
+          <line x1="13" y1="192" x2="329" y2="192" stroke="#0026ff" stroke-width="1" stroke-dasharray="2 2"/>
+          <rect x="13" y="222" width="27" height="12" fill="#ff0000"/>
+          <rect x="13" y="186" width="27" height="12" fill="#1a00ff"/>
+          <rect x="251" y="207" width="28.5" height="11.5" fill="#ff0000"/><path d="M262 218.5 L265.25 222 L268.5 218.5 Z" fill="#ff0000"/>
+          <rect x="251" y="171.5" width="28.5" height="11.5" fill="#2b00ff"/><path d="M262 183 L265.25 186.5 L268.5 183 Z" fill="#2b00ff"/>
+          <g fill="#0043ce">
+            <circle cx="51.5" cy="245" r="2"/><circle cx="78" cy="254.5" r="2"/><circle cx="105" cy="250.5" r="2"/><circle cx="131.5" cy="210" r="2"/><circle cx="159" cy="228" r="2"/><circle cx="185.5" cy="228" r="2"/><circle cx="212" cy="215" r="2"/><circle cx="239" cy="215" r="2"/><circle cx="265.5" cy="191.5" r="2"/><circle cx="293" cy="196.5" r="2"/><circle cx="318" cy="191.5" r="2"/>
+          </g>
+          <g fill="#ff0000">
+            <circle cx="51.5" cy="268" r="2"/><circle cx="78" cy="268" r="2"/><circle cx="105" cy="259" r="2"/><circle cx="131.5" cy="268.5" r="2"/><circle cx="159" cy="240.5" r="2"/><circle cx="185.5" cy="245" r="2"/><circle cx="212" cy="241.5" r="2"/><circle cx="239" cy="241.5" r="2"/><circle cx="265.5" cy="227.5" r="2"/><circle cx="293" cy="259" r="2"/><circle cx="318" cy="252" r="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Flow 5 edit toggle -->
+      <div class="edit" id="edit">
+        <span class="edit__label" id="editLabel">Edit</span>
+        <button class="edit__track" id="editTrack" type="button" role="switch" aria-checked="false" aria-label="Edit"><span class="edit__knob" id="editKnob"></span></button>
+      </div>
+
+      <div class="zoom" aria-hidden="true">
+        <span class="zoom__pm">&#8211;</span>
+        <span class="zoom__rail"><span class="zoom__fill"></span><span class="zoom__tick"></span><span class="zoom__thumb"></span></span>
+        <span class="zoom__pm">+</span>
+      </div>
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 13.5177 13.5177" aria-hidden="true"><path fill="#525252" stroke="#525252" stroke-width="0.3" d="M13.5177 12.8106L9.74165 9.0346C10.649 7.94528 11.1015 6.54808 11.0049 5.13366C10.9084 3.71923 10.2702 2.39649 9.22323 1.44058C8.17625 0.484678 6.80105 -0.0307847 5.3837 0.00142333C3.96635 0.0336313 2.61598 0.61103 1.61351 1.61351C0.61103 2.61598 0.0336313 3.96635 0.00142333 5.3837C-0.0307847 6.80105 0.484678 8.17625 1.44058 9.22323C2.39649 10.2702 3.71923 10.9084 5.13366 11.0049C6.54808 11.1015 7.94528 10.649 9.0346 9.74165L12.8106 13.5177L13.5177 12.8106ZM1.0177 5.5177C1.0177 4.62768 1.28162 3.75765 1.77608 3.01763C2.27055 2.27761 2.97335 1.70083 3.79562 1.36024C4.61789 1.01964 5.52269 0.930529 6.3956 1.10416C7.26852 1.2778 8.07034 1.70638 8.69968 2.33572C9.32901 2.96505 9.7576 3.76688 9.93123 4.63979C10.1049 5.51270 10.0157 6.4175 9.67515 7.23977C9.33456 8.06204 8.75778 8.76484 8.01776 9.25931C7.27774 9.75378 6.40771 10.0177 5.5177 10.0177C4.32463 10.0164 3.1808 9.54184 2.33718 8.69822C1.49355 7.85459 1.01902 6.71076 1.0177 5.5177Z"/></svg>
+    </div>
+
+    <!-- ================= Left panel ================= -->
+    <aside class="panel" id="panel">
+      <header class="panel__hd">
+        <h1 class="panel__title">Portfolio Visualizer</h1>
+        <p class="panel__sub">Services for Drives</p>
+      </header>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="pviews" id="pviews"></div>
+    </aside>
+    <div class="vdivider" aria-hidden="true"></div>
+
+    <!-- ================= Overlays (service cards, comparison) ================= -->
+    <div class="overlay" id="overlay">
+      <div class="overlay__backdrop" id="backdrop"></div>
+      <div class="overlay__layer" id="cardLayer"></div>
+    </div>
+  </div>
+</div></div>
+<script src="../shared/proto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

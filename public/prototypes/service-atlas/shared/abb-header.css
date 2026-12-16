@@ -1,0 +1,45 @@
+/* ABB web header (Figma layer "image 83") rebuilt as live, resolution-independent markup:
+   vector logo, traced vector icons and real text, placed at the bitmap's measured positions.
+   Usage:
+     <header class="abb-header" aria-label="ABB">  (add abb-header--no-settings to hide "Settings:")
+       <img class="abb-header__logo" src="../shared/assets/abb-logo.svg" alt="ABB">
+       <img class="abb-header__gear" src="../shared/assets/abb-gear.svg" alt="">
+       <span class="abb-header__settings">Settings:</span>
+       <img class="abb-header__globe" src="../shared/assets/abb-globe.svg" alt="">
+       <span class="abb-header__lang">English (United States)</span>
+       <img class="abb-header__chev" style="left:1055.1px" src="../shared/assets/abb-chev.svg" alt="">
+       <span class="abb-header__iec">IEC</span>
+       <img class="abb-header__chev" style="left:1144.7px" src="../shared/assets/abb-chev.svg" alt="">
+       <span class="abb-header__metric">Metric</span>
+       <img class="abb-header__chev" style="left:1234.2px" src="../shared/assets/abb-chev.svg" alt="">
+     </header> */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap");
+
+.abb-header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 50px;
+  background: #fff;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.1);
+  z-index: 20;
+  font-family: "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 11.4px;
+  line-height: 14px;
+  letter-spacing: 0.36px;
+  color: #333;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+.abb-header > * { position: absolute; display: block; margin: 0; }
+.abb-header__logo { left: 19.7px; top: 16px; width: 46.4px; height: 17.76px; }
+.abb-header__gear { left: 793.7px; top: 16.3px; width: 13.84px; height: 13.74px; }
+.abb-header__settings { left: 811.2px; top: var(--abb-text-top, 16.4px); font-weight: 700; color: #000; letter-spacing: 0.2px; }
+.abb-header__globe { left: 876.5px; top: 15.1px; width: 17.15px; height: 17px; }
+.abb-header__lang { left: 906px; top: var(--abb-text-top, 16.4px); }
+.abb-header__iec { left: 1088.8px; top: var(--abb-text-top, 16.4px); }
+.abb-header__metric { left: 1178.3px; top: var(--abb-text-top, 16.4px); }
+.abb-header__chev { top: 21px; width: 9.21px; height: 5.39px; }
+.abb-header--no-settings .abb-header__gear,
+.abb-header--no-settings .abb-header__settings { display: none; }

@@ -1,0 +1,187 @@
+/* ABB Service Atlas prototypes - shared base.
+   Stage scaling, IBM Carbon (white theme) tokens, typography helpers,
+   motion tokens, Figma-style hotspot hints and the presenter toolbar.
+   Prototype-specific styles live in each prototype folder. */
+
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* Carbon white theme tokens */
+  --cds-background: #ffffff;
+  --cds-background-hover: rgba(141, 141, 141, 0.12);
+  --cds-layer-01: #f4f4f4;
+  --cds-layer-02: #ffffff;
+  --cds-layer-hover-01: #e8e8e8;
+  --cds-layer-active-01: #c6c6c6;
+  --cds-layer-selected-01: #e0e0e0;
+  --cds-field-01: #f4f4f4;
+  --cds-field-hover-01: #e8e8e8;
+  --cds-border-subtle-00: #e0e0e0;
+  --cds-border-subtle-01: #c6c6c6;
+  --cds-border-strong-01: #8d8d8d;
+  --cds-border-interactive: #0f62fe;
+  --cds-text-primary: #161616;
+  --cds-text-secondary: #525252;
+  --cds-text-placeholder: #a8a8a8;
+  --cds-text-helper: #6f6f6f;
+  --cds-text-disabled: rgba(22, 22, 22, 0.25);
+  --cds-text-on-color: #ffffff;
+  --cds-icon-primary: #161616;
+  --cds-icon-secondary: #525252;
+  --cds-link-primary: #0f62fe;
+  --cds-link-primary-hover: #0043ce;
+  --cds-focus: #0f62fe;
+  --cds-interactive: #0f62fe;
+  --cds-button-primary: #0f62fe;
+  --cds-button-primary-hover: #0050e6;
+  --cds-button-primary-active: #002d9c;
+  --cds-button-secondary: #393939;
+  --cds-button-tertiary: #0f62fe;
+  --cds-support-error: #da1e28;
+  --cds-support-success: #24a148;
+  --cds-support-warning: #f1c21b;
+  --cds-support-info: #0043ce;
+  --cds-notification-info-bg: #edf5ff;
+  --cds-notification-info-border: rgba(0, 67, 206, 0.3);
+  --cds-notification-success-bg: #defbe6;
+  --cds-notification-success-border: rgba(36, 161, 72, 0.3);
+  --cds-notification-error-bg: #fff1f1;
+  --cds-notification-error-border: rgba(218, 30, 40, 0.3);
+  --cds-notification-warning-bg: #fcf4d6;
+  --cds-notification-warning-border: rgba(241, 194, 27, 0.3);
+  --cds-overlay: rgba(22, 22, 22, 0.5);
+  --abb-red: #ff000f;
+
+  /* Motion. Carbon productive + expressive curves, plus a soft ease-out
+     that reads well for Figma "Smart animate / Ease out" transitions. */
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-entrance: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+  --ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast-01: 70ms;
+  --dur-fast-02: 110ms;
+  --dur-moderate-01: 150ms;
+  --dur-moderate-02: 240ms;
+  --dur-slow-01: 400ms;
+  --dur-slow-02: 700ms;
+  /* --spring-gentle / --spring-quick / --spring-bouncy / --spring-slow and
+     matching --spring-*-dur are injected by proto.js as linear() easings. */
+
+  --proto-bg: #1e1e1e;
+  --proto-hint: rgba(13, 153, 255, 0.22);
+  --proto-hint-border: rgba(13, 153, 255, 0.75);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--proto-bg);
+  font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  color: var(--cds-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+button:disabled, button[aria-disabled="true"] { cursor: default; }
+p, h1, h2, h3, h4, h5, h6, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg { display: block; }
+
+/* ---------- Stage: fixed design canvas scaled to fit the window ---------- */
+.proto-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.proto-frame { position: relative; }
+.proto-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 1024px;
+  overflow: hidden;
+  background: var(--cds-background);
+  transform-origin: 0 0;
+  isolation: isolate;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Typography helpers (Carbon type tokens) ---------- */
+.t-label-01 { font-size: 12px; line-height: 16px; letter-spacing: 0.32px; font-weight: 400; }
+.t-helper-01 { font-size: 12px; line-height: 16px; letter-spacing: 0.32px; font-weight: 400; color: var(--cds-text-helper); }
+.t-body-compact-01 { font-size: 14px; line-height: 18px; letter-spacing: 0.16px; font-weight: 400; }
+.t-body-01 { font-size: 14px; line-height: 20px; letter-spacing: 0.16px; font-weight: 400; }
+.t-body-compact-02 { font-size: 16px; line-height: 22px; letter-spacing: 0; font-weight: 400; }
+.t-heading-compact-01 { font-size: 14px; line-height: 18px; letter-spacing: 0.16px; font-weight: 600; }
+.t-heading-compact-02 { font-size: 16px; line-height: 22px; letter-spacing: 0; font-weight: 600; }
+.t-heading-03 { font-size: 20px; line-height: 28px; letter-spacing: 0; font-weight: 400; }
+.t-heading-04 { font-size: 28px; line-height: 36px; letter-spacing: 0; font-weight: 400; }
+
+/* ---------- Figma-style hotspot hints (shown on a click that misses) ---------- */
+.proto-hints {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+}
+.proto-hint {
+  position: absolute;
+  background: var(--proto-hint);
+  box-shadow: inset 0 0 0 1.5px var(--proto-hint-border), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  border-radius: 2px;
+  opacity: 1;
+  transition: opacity 320ms var(--ease-standard);
+}
+.proto-hint.is-out { opacity: 0; }
+
+/* ---------- Presenter toolbar (auto-hides, never shown in automation) ---------- */
+.proto-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 12px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(22, 22, 22, 0.92);
+  color: #f4f4f4;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.32px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-standard), transform 240ms var(--ease-out);
+  z-index: 2147483600;
+  backdrop-filter: blur(6px);
+}
+.proto-toolbar.is-visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.proto-toolbar a, .proto-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 110ms var(--ease-standard);
+}
+.proto-toolbar a:hover, .proto-toolbar button:hover { background: rgba(255, 255, 255, 0.12); }
+.proto-toolbar .proto-toolbar__title { padding: 6px 10px; color: #a8a8a8; }
+.proto-toolbar .proto-toolbar__sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.18); margin: 0 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

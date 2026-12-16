@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Tool - Sales Engineer</title>
+<link rel="stylesheet" href="../shared/proto.css">
+<link rel="stylesheet" href="../shared/abb-header.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="proto-viewport"><div class="proto-frame">
+  <div class="proto-stage" data-w="1280" data-h="1024" data-title="Portfolio Tool - Sales Engineer" id="stage">
+
+    <!-- Scrolling page content (filters, search, cards, graph) -->
+    <div class="scroller" id="scroller">
+      <div class="content" id="content">
+
+        <aside class="filters" id="filters" aria-label="Filters">
+          <h2 class="filters__h">Values</h2>
+          <div class="dd" data-dd="values" data-helper="e.g. Reliability" data-label="Customer Values"></div>
+          <div class="dd dd--static" data-label="Customer Segments" data-helper="e.g. Optimizer"></div>
+          <h2 class="filters__h">Scenario</h2>
+          <div class="dd" data-dd="scenarios" data-label="Customer Scenario" data-helper="e.g. Repair"></div>
+          <div class="dd dd--static" data-label="Service Scenario" data-helper="e.g. Repair"></div>
+          <h2 class="filters__h">Drive</h2>
+          <div class="dd" data-dd="drives" data-label="Drive type" data-helper="e.g. ABC123"></div>
+          <div class="dd dd--static" data-label="Frame Size" data-helper="e.g. R4"></div>
+          <div class="dd dd--static" data-label="Drive Age" data-helper="e.g. 11-15 y"></div>
+        </aside>
+        <button type="button" class="reset" id="resetFilters" title="Reset filters" aria-label="Reset filters"><img src="assets/reset.svg" width="18" height="18" alt=""></button>
+
+        <label class="search" id="search">
+          <span class="search__icon"><img src="assets/search.svg" width="16" height="16" alt=""></span>
+          <input class="search__input" id="searchInput" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search services">
+          <button type="button" class="search__clear" id="searchClear" aria-label="Clear search"><img src="assets/close.svg" width="16" height="16" alt=""></button>
+        </label>
+        <button type="button" class="menu-btn" id="menuBtn"><span class="mb-a">Graph View</span><span class="mb-b is-out">Standard View</span></button>
+
+        <div class="cmpbar" id="cmpbar">
+          <button type="button" class="cmpbar__x" id="cmpExit" aria-label="Cancel comparison"><img src="assets/compare-x.svg" width="8.31863" height="8" alt=""></button>
+          <p class="cmpbar__t">Select the service you want to compare</p>
+        </div>
+
+        <div class="cards" id="cards">
+          <p class="cards__empty" id="cardsEmpty">No services match the selected filters</p>
+        </div>
+
+        <section class="graph" id="graph" aria-label="Graph view">
+          <div class="tabs" role="presentation">
+            <div class="tab is-sel">Comparison chart</div>
+            <div class="tab">Performance</div>
+            <div class="tab">Availability</div>
+            <div class="tab">Support level</div>
+            <div class="tab">Energy Efficiency</div>
+          </div>
+          <img class="tabs__add" src="assets/tab-add.svg" width="18" height="18" alt="">
+          <div class="chart" id="chart">
+            <img class="chart__axes" src="assets/chart-axes.svg" width="624" height="624" alt="">
+            <span class="chart__sign" style="left:358px;top:80px">+</span>
+            <span class="chart__sign" style="left:360px;top:724.46px">-</span>
+            <span class="chart__sign" style="left:684px;top:400.46px">+</span>
+            <span class="chart__sign" style="left:38px;top:401.46px">-</span>
+            <div class="dots" id="dots"></div>
+            <div class="axis" data-axis="y" style="left:288px;top:15.46px"></div>
+            <div class="axis" data-axis="x" style="left:563px;top:432px"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Fixed chrome -->
+    <img class="fixed rail__divider" src="assets/rail-divider.svg" width="1" height="990" alt="">
+    <nav class="fixed rail" id="rail" aria-label="Portfolio Tool">
+      <p class="rail__title">Portfolio Tool</p>
+      <p class="rail__role">Sales Engineer</p>
+      <button type="button" class="ghost-btn rail__overflow" aria-label="Options" data-noop><img src="assets/overflow-vertical.svg" width="16" height="16" alt=""></button>
+      <div class="acc acc--updates"><span>Updates</span></div>
+      <p class="rail__empty" id="railEmpty">There are no new updates
+to show</p>
+      <div class="notif is-hidden" id="notif" role="button" tabindex="0" aria-label="Change in Values for Preventive Maintenance. Read the service card.">
+        <span class="notif__icon"><img src="assets/info-filled.svg" width="16" height="16" alt=""></span>
+        <span class="notif__text">
+          <span class="notif__title">Change in Values for Preventive Maintenance</span>
+          <span>“Cost-effective” is now associated with Preventive Maintenance. <span class="notif__link">Read the service card.</span></span>
+        </span>
+        <button type="button" class="notif__close" id="notifClose" aria-label="Dismiss"><img src="assets/close.svg" width="16" height="16" alt=""></button>
+      </div>
+      <div class="acc acc--archive" role="button" tabindex="0" data-noop><span>Archive</span><img src="assets/chevron-down.svg" width="16" height="16" alt=""></div>
+    </nav>
+    <header class="fixed hdr abb-header abb-header--no-settings" aria-label="ABB">
+      <img class="abb-header__logo" src="../shared/assets/abb-logo.svg" alt="ABB">
+      <img class="abb-header__gear" src="../shared/assets/abb-gear.svg" alt="">
+      <span class="abb-header__settings">Settings:</span>
+      <img class="abb-header__globe" src="../shared/assets/abb-globe.svg" alt="">
+      <span class="abb-header__lang">English (United States)</span>
+      <img class="abb-header__chev" style="left:1055.1px" src="../shared/assets/abb-chev.svg" alt="">
+      <span class="abb-header__iec">IEC</span>
+      <img class="abb-header__chev" style="left:1144.7px" src="../shared/assets/abb-chev.svg" alt="">
+      <span class="abb-header__metric">Metric</span>
+      <img class="abb-header__chev" style="left:1234.2px" src="../shared/assets/abb-chev.svg" alt="">
+    </header>
+
+    <!-- Overlay layer (service card / comparison) -->
+    <div class="ov" id="ov">
+      <div class="ov__bg" id="ovBg"></div>
+      <div class="ov__wrap" id="ovWrap" role="dialog" aria-modal="true"></div>
+    </div>
+  </div>
+</div></div>
+<script src="../shared/proto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

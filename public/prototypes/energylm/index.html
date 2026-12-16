@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>EnergyLM Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/today.css" />
+  <link rel="stylesheet" href="css/activities.css" />
+  <link rel="stylesheet" href="css/patterns.css" />
+  <link rel="stylesheet" href="css/you.css" />
+  <link rel="stylesheet" href="css/sheets.css" />
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <!-- iPhone 16 hardware: Action button + volume (left), side button (right) -->
+      <span class="hw l hw-action"></span>
+      <span class="hw l hw-vol-up"></span>
+      <span class="hw l hw-vol-down"></span>
+      <span class="hw r hw-side"></span>
+      <span class="antenna l t"></span><span class="antenna r t"></span>
+      <span class="antenna l b"></span><span class="antenna r b"></span>
+      <span class="device-seam"></span>
+      <div class="screen" id="screen">
+        <div class="island" aria-hidden="true"><span class="island-lens"></span></div>
+
+        <!-- One stack per tab. Views are injected by js/core.js -->
+        <main class="tabs" id="tabs">
+          <section class="tab-stack" data-stack="today"></section>
+          <section class="tab-stack" data-stack="activities"></section>
+          <section class="tab-stack" data-stack="patterns"></section>
+          <section class="tab-stack" data-stack="you"></section>
+        </main>
+
+        <!-- Bottom navigation (Figma: Navigation 50:15214) -->
+        <nav class="tabbar" id="tabbar" aria-label="Main">
+          <div class="tabbar-row">
+            <span class="tab-pill" aria-hidden="true"></span>
+            <button class="tab-btn" data-tab="today" style="width:82.568px">
+              <span class="tab-ico"><img src="assets/icons/nav-today.svg" alt="" class="off" /><img src="assets/icons/nav-today-active.svg" alt="" class="on" /></span>
+              <span class="tab-lbl">Today</span>
+            </button>
+            <button class="tab-btn" data-tab="activities" style="width:101.46px">
+              <span class="tab-ico"><img src="assets/icons/nav-activities.svg" alt="" class="off" /><img src="assets/icons/nav-activities-active.svg" alt="" class="on" /></span>
+              <span class="tab-lbl">Activities</span>
+            </button>
+            <button class="tab-btn" data-tab="patterns" style="width:96.854px">
+              <span class="tab-ico"><img src="assets/icons/nav-patterns.svg" alt="" class="off" /><img src="assets/icons/nav-patterns-active.svg" alt="" class="on" /></span>
+              <span class="tab-lbl">Patterns</span>
+            </button>
+            <button class="tab-btn" data-tab="you" style="width:69.986px">
+              <span class="tab-ico"><img src="assets/icons/nav-you.svg" alt="" class="off" /><img src="assets/icons/nav-you-active.svg" alt="" class="on" /></span>
+              <span class="tab-lbl">You</span>
+            </button>
+          </div>
+        </nav>
+
+        <!-- Sheets / modals / toasts -->
+        <div class="overlay-layer" id="overlays"></div>
+        <div class="toast-layer" id="toasts"></div>
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/screens/today.js"></script>
+  <script src="js/screens/activities.js"></script>
+  <script src="js/screens/patterns.js"></script>
+  <script src="js/screens/you.js"></script>
+  <script src="js/screens/sheets.js"></script>
+  <script>App.start();</script>
+</body>
+</html>

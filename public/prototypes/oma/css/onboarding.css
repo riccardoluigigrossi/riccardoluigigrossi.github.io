@@ -1,0 +1,379 @@
+/* =========================================================
+   Onboarding screens
+   13. Job loss email (5:278), 1. Identification (24:83),
+   2. Confirmation of access (24:227), 3. Privacy notice (24:1565),
+   4. Checking medical history (26:1722).
+   Screen-local y = Figma frame y - 85 (header), except the email (no header).
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap');
+
+/* shared pill layout: fixed Figma width, text + chevron at their Figma x */
+.pill.onb-pill { padding: 0; justify-content: flex-start; width: 182.29px; }
+.pill.onb-pill > span { position: absolute; left: var(--tx, 50px); top: 14px; line-height: 19px; }
+.pill.onb-pill > img { position: absolute; left: var(--ix, 146.28px); top: 12px; }
+
+/* =========================================================
+   13. Kela | Fpa welcome email (nav hidden, frame y = screen y)
+   ========================================================= */
+.onb-email { background: #ffffff; }
+.em { width: 1440px; font-family: var(--font-head); color: #000000; }
+.em__bar { height: 14px; background: #0052cc; }
+.em__head { position: relative; height: 129px; background: #ffffff; }
+.em__kela { position: absolute; left: 56.88px; top: 25.47px; width: 217.65px; height: 69.07px; }
+
+.em__hero { position: relative; height: 635px; padding: 76.5px 0 0 144.8px; background: #f4f2f3; }
+.em__h1 { font: 600 50.78px/60px var(--font-head); white-space: nowrap; }
+.em__sub { margin-top: 15.45px; font: 400 33.86px/44px var(--font-head); white-space: nowrap; }
+.em__p { font: 400 21.77px/29px var(--font-head); white-space: nowrap; }
+.em__p--hero { margin-top: 21.25px; line-height: 34.4px; }
+
+/* the big Oma mark is the way into the platform */
+.em__oma {
+  position: absolute;
+  left: 816px;
+  top: 225px;
+  width: 472px;
+  height: 152.6px;
+  cursor: pointer;
+}
+.em__oma img {
+  width: 472px;
+  height: 152.6px;
+  transform-origin: 50% 60%;
+  transition: transform 520ms var(--ease-out), filter 520ms var(--ease-out);
+}
+.em__oma:hover img { transform: scale(1.025); filter: drop-shadow(0 12px 22px rgba(0, 102, 161, 0.12)); }
+.em__oma:active img { transform: scale(0.99); transition-duration: 160ms; }
+.em__oma-cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 26px);
+  text-align: center;
+  font: 600 18px/24px var(--font-head);
+  color: var(--blue);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 360ms ease, transform 520ms var(--ease-out);
+  pointer-events: none;
+}
+.em__oma-cta::after { content: ' \2192'; }
+.em__oma:hover .em__oma-cta, .em__oma:focus-visible .em__oma-cta { opacity: 1; transform: none; }
+
+.em__steps { display: flex; height: 909px; padding-left: 87px; background: #2684fe; color: #ffffff; }
+.em__col--left { width: 630px; padding: 57.83px 0 0 57.8px; background: #0052cc; }
+.em__col--right { padding: 46.3px 0 0 81.2px; }
+.em__h2 { font: 700 50.78px/60px var(--font-head); white-space: nowrap; }
+.em__h3 { font: 700 21.77px/29px var(--font-head); white-space: nowrap; }
+.em__step { display: block; }
+.em__step--1 { margin-top: 44.47px; }
+.em__step--1 .em__p { margin-top: 15.16px; line-height: 29.17px; }
+.em__step--2 { margin-top: 27.3px; }
+.em__step--2 > .em__p { margin-top: 13.24px; }
+.em__step--3 .em__p { margin-top: 12.24px; }
+.em__step--4 { margin-top: 48.3px; }
+.em__step--4 > .em__p { margin-top: 11.24px; }
+.em__rule { display: block; width: 474px; border: 0; margin: 0; background: #2267c6; }
+.em__rule--1 { height: 1px; margin: 52.35px 0 0 -0.8px; }
+.em__rule--2 { height: 2px; margin: 48.46px 0 0 0.8px; }
+.em__list { list-style: none; margin: 0; padding: 0 0 0 38.2px; font: 400 21.77px/29px var(--font-head); white-space: nowrap; }
+.em__list li { position: relative; }
+.em__list li::before { content: '\2022'; position: absolute; left: -29.2px; top: 0; }
+.em__col--right .em__list { padding-left: 37.2px; }
+.em__col--right .em__list li::before { left: -30.2px; }
+
+/* block 3 is the link into Oma: a soft glass highlight on hover */
+.em__step--3 { position: relative; isolation: isolate; cursor: pointer; }
+.em__step--3::before {
+  content: '';
+  position: absolute;
+  inset: -22px -30px -24px -26px;
+  z-index: -1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+  transition: background-color 320ms ease, box-shadow 320ms ease, transform 420ms var(--ease-out);
+  transform: scale(0.985);
+}
+.em__step--3:hover::before { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); transform: none; }
+.em__step--3:active::before { background: rgba(255, 255, 255, 0.14); }
+.em__arrow {
+  display: inline-block;
+  margin-left: 10px;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 300ms ease, transform 420ms var(--ease-out);
+}
+.em__step--3:hover .em__arrow { opacity: 1; transform: none; }
+
+.em__foot { display: flex; flex-direction: column; align-items: center; height: 350px; padding-top: 56.6px; background: #0052cc; color: #ffffff; }
+.em__foot-rule { align-self: flex-start; margin-left: 146px; width: 1116px; height: 3px; background: #d9d9d9; }
+.em__contact { position: relative; left: -4px; margin-top: 19.09px; font: 700 26.6px/32px var(--font-head); }
+.em__phone {
+  position: relative;
+  left: -0.5px;
+  margin-top: 23.06px;
+  width: 67px;
+  height: 67px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(38, 132, 254, 0);
+  transition: transform 420ms var(--ease-spring), box-shadow 320ms ease;
+}
+.em__phone img { width: 67px; height: 67px; }
+.em__phone:hover { transform: scale(1.07); box-shadow: 0 0 0 7px rgba(38, 132, 254, 0.28); }
+.em__phone:active { transform: scale(0.97); }
+.em__sign { position: relative; left: -1px; margin-top: 60.65px; font: 400 24.19px/30px var(--font-head); }
+
+/* =========================================================
+   1. Suomi.fi e-Identification (two Figma screenshots, rebuilt)
+   ========================================================= */
+/* dark Suomi.fi rule under the Oma header (frame y 78 to 82) */
+.oma-nav.oma-nav--eid { box-shadow: none; }
+.oma-nav.oma-nav--eid::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 78px;
+  width: 1433px;
+  height: 7px;
+  background: linear-gradient(#133473 0 4px, #ffffff 4px);
+  pointer-events: none;
+  animation: onb-fade-in 520ms var(--ease-out) both;
+}
+@keyframes onb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.eid { width: 1433px; margin-left: 6px; font-family: 'Source Sans 3', 'Source Sans Pro', var(--font-body); color: #212121; }
+
+.eid__bar { position: relative; height: 74px; border-bottom: 1px solid #d6d9d7; background: #ffffff; }
+.eid__mark { position: absolute; left: 133.06px; top: 16.02px; width: 33.85px; height: 33.85px; }
+.eid__brand { position: absolute; left: 175.9px; top: 18.65px; font: 400 23.38px/30px 'Source Sans 3', sans-serif; color: #14326e; white-space: nowrap; }
+
+.eid__main { position: relative; height: 920px; border-bottom: 2px solid #e3e3e3; background: #fafafa; }
+.eid__service { position: absolute; left: 133.9px; top: 18.32px; font: 600 18px/24px 'Source Sans 3', sans-serif; white-space: nowrap; }
+.eid__oma { position: absolute; left: 136px; top: 54px; width: 92.3854px; height: 29.8732px; }
+
+.eid__box { position: absolute; left: 134px; top: 111px; width: 1165px; height: 750px; border: 1px solid #cbcdcc; background: #ffffff; }
+.eid__title { position: absolute; left: 39.2px; top: 20.98px; font: 600 22px/28px 'Source Sans 3', sans-serif; white-space: nowrap; }
+
+.eid-tile {
+  position: absolute;
+  width: 276.33px;
+  height: 180px;
+  border-radius: 8px;
+  background: rgba(42, 110, 187, 0);
+  transition: background-color 260ms ease, opacity 420ms var(--ease-out), transform 260ms var(--ease-out);
+}
+.eid-tile__logo {
+  position: absolute;
+  mix-blend-mode: multiply;            /* white crop backgrounds disappear on tinted states */
+  transition: transform 420ms var(--ease-out), opacity 420ms var(--ease-out);
+}
+.eid-tile__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 123.35px;
+  text-align: center;
+  font: 400 20.1px/24px 'Source Sans 3', sans-serif;
+  color: #3c67a8;
+  white-space: nowrap;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 200ms ease, color 200ms ease, opacity 420ms var(--ease-out);
+}
+.eid-tile:hover { background: rgba(42, 110, 187, 0.05); }
+.eid-tile:hover .eid-tile__logo { transform: translateY(-3px); }
+.eid-tile:hover .eid-tile__label { text-decoration-color: currentColor; color: #2b5594; }
+.eid-tile:active { transform: scale(0.98); }
+
+/* "connecting to your bank" */
+.eid-tile__status {
+  position: absolute;
+  left: 50%;
+  top: 158px;
+  width: 112px;
+  height: 3px;
+  margin-left: -56px;
+  border-radius: 3px;
+  background: rgba(42, 110, 187, 0.14);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.eid-tile__status i {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: #2a6ebb;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.onb-eid.is-connecting { cursor: progress; }
+.onb-eid.is-connecting .eid-tile { pointer-events: none; }
+/* dim the children: the tile itself carries the reveal animation, which owns its opacity */
+.onb-eid.is-connecting .eid-tile:not(.is-chosen) > :not(.eid-tile__status) { opacity: 0.3; }
+.eid-tile.is-chosen { background: rgba(42, 110, 187, 0.07); }
+.eid-tile.is-chosen .eid-tile__logo { transform: translateY(-3px); }
+.eid-tile.is-chosen .eid-tile__status { opacity: 1; }
+.eid-tile.is-chosen .eid-tile__status i { animation: onb-connect 900ms var(--ease-in-out) forwards; }
+@keyframes onb-connect { 0% { transform: scaleX(0); } 55% { transform: scaleX(0.72); } 100% { transform: scaleX(1); } }
+
+.eid__back {
+  position: absolute;
+  left: 142.58px;
+  top: 878px;
+  width: 128px;
+  height: 20px;
+  cursor: pointer;
+  color: #3c67a8;
+}
+.eid__back img { position: absolute; left: 0; top: 5.6px; width: 21.92px; height: 11.96px; transition: transform 320ms var(--ease-out); }
+.eid__back span { position: absolute; left: 25.42px; top: 3.28px; font: 600 12px/16px 'Source Sans 3', sans-serif; text-transform: uppercase; white-space: nowrap; }
+.eid__back:hover img { transform: translateX(-3px); }
+.eid__back:hover span { text-decoration: underline; text-underline-offset: 2px; }
+
+.eid__foot { position: relative; height: 233px; background: #ffffff; }
+/* soft shadow at the bottom edge of the Suomi.fi screenshot */
+.eid__foot::after {
+  content: '';
+  position: absolute;
+  left: 49px;
+  bottom: 0;
+  width: 1352px;
+  height: 19px;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.065));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 44px), transparent);
+  pointer-events: none;
+}
+.eid__suomifi { position: absolute; left: 132.62px; top: 66.23px; width: 161.41px; height: 43.84px; }
+.eid__divider { position: absolute; left: 317px; top: 39px; width: 1px; height: 98px; background: #e6e6e6; }
+.eid__about { position: absolute; left: 337.3px; top: 39.64px; font: 400 16px/24px 'Source Sans 3', sans-serif; white-space: nowrap; }
+.eid__about-last { margin-top: 2.2px; }
+.eid__about a {
+  color: #3c67a8;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2.5px;
+}
+.eid__about a:hover { color: #2b5594; }
+.eid__about img { display: inline-block; vertical-align: baseline; margin-left: 5.6px; width: 18.43px; height: 15.94px; }
+.eid__links a {
+  position: absolute;
+  top: 179.64px;
+  font: 400 16px/24px 'Source Sans 3', sans-serif;
+  color: #3c67a8;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.eid__links a:hover { text-decoration: underline; text-underline-offset: 2.5px; color: #2b5594; }
+.eid__links img { display: inline-block; vertical-align: -1.34px; margin-left: 4.2px; width: 18.43px; height: 15.94px; }
+
+/* =========================================================
+   2. Confirmation of access ("Hello Valo,")
+   ========================================================= */
+.prof { position: relative; padding-top: 107.5px; }
+.prof__title { margin-left: 115.2px; white-space: nowrap; }
+.prof__card { margin: 40px 0 0 123px; font: 400 20.19px/35px var(--font-body); color: #000000; }
+.prof__label { margin-bottom: 3px; font: 600 28.5px/35px var(--font-body); }
+.prof__h2 { margin: 143.5px 0 0 115px; font: 600 47.5px/35px var(--font-head); color: #000000; white-space: nowrap; }
+.prof__p { margin: 53.5px 0 0 115px; width: 1165px; font: 400 28.5px/35px var(--font-body); color: #000000; }
+.prof__continue { position: absolute; left: 1189px; top: 1105px; --tx: 50px; }
+
+/* =========================================================
+   3. Privacy notice dialog (node 24:1565)
+   ========================================================= */
+.oma-modal-layer:has(.onb-privacy) .oma-modal-backdrop { background: rgba(201, 201, 201, 0.55); }
+.oma-modal-layer.is-open:has(.onb-privacy) .oma-modal-backdrop { backdrop-filter: none; }
+.oma-modal.onb-privacy {
+  left: -11.5px;                    /* Figma x 151 in the 1440 frame */
+  width: 1115px;
+  /* Figma top offset is 180px; on short viewports (iPad, laptops) start higher */
+  margin: clamp(40px, calc(100vh / var(--zoom) - 1140px), 180px) 0 72px;
+  padding: 78px 0 52px 71px;
+  border-radius: 9.5px;
+  background: #ffffff;
+  box-shadow: 0 8px 67.5px 28px #d7d3d3;
+}
+.onb-privacy__title { width: 917px; font: 600 47.5px/45px var(--font-head); color: #000000; }
+.onb-privacy__text,
+.onb-privacy__more-inner { width: 992px; font: 400 28.5px/35px var(--font-body); color: #000000; }
+.onb-privacy__text { margin-top: 26px; }
+.onb-privacy__more { height: 0; overflow: hidden; transition: height 560ms var(--ease-in-out); }
+.onb-privacy__more-inner { padding-top: 35px; opacity: 0; transform: translateY(-8px); transition: opacity 360ms ease, transform 560ms var(--ease-out); }
+.onb-privacy.is-more .onb-privacy__more-inner { opacity: 1; transform: none; transition-delay: 140ms; }
+.onb-privacy__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  height: 116px;                         /* 16 + 48 button + 52 dialog padding: same layout as Figma when not stuck */
+  margin: 23px 0 -52px -71px;
+  padding: 16px 0 52px 71px;
+  background: #ffffff;
+  border-radius: 0 0 9.5px 9.5px;
+  transition: box-shadow 260ms ease;
+}
+.onb-privacy__actions.is-stuck { box-shadow: 0 -14px 28px -18px rgba(0, 0, 0, 0.22); }
+.onb-privacy__decline { --tx: 24px; background: #ffffff; }
+.onb-privacy__decline:hover { background: #f7fafc; }
+.onb-privacy__readmore { --tx: 47px; margin-left: 350.71px; }
+.onb-privacy__readmore img { transition: transform 420ms var(--ease-out); }
+.onb-privacy.is-more .onb-privacy__readmore img.pill__chev-right { transform: rotate(90deg); }
+.onb-privacy.is-more .onb-privacy__readmore:hover img.pill__chev-right { transform: rotate(90deg) translateX(2px); }
+.pill.onb-pill.onb-privacy__accept { width: 261px; margin-left: 15.71px; --tx: 42px; --ix: 224px; }
+.pill.onb-pill.onb-privacy__accept > span { top: 12px; }
+
+/* =========================================================
+   4. Checking medical history
+   ========================================================= */
+.hist { position: relative; padding-top: 107.5px; padding-bottom: 80px; }
+.hist__title { margin-left: 115.2px; white-space: nowrap; }
+.hist__p { margin: 28px 0 0 115px; width: 1165px; font: 400 28.5px/35px var(--font-body); color: #000000; }
+.hist__logo--terveystalo { margin: 143px 0 0 84px; width: 324px; height: 67px; }
+.hist__logo--mehilainen { margin: 88px 0 0 73px; width: 473px; height: 97px; }
+.hist__group { display: flex; flex-direction: column; gap: 31px; }
+.hist__group--terveystalo { margin: 28px 0 0 93px; }
+.hist__group--mehilainen { margin: 27px 0 0 84px; }
+
+.hist-card {
+  position: relative;
+  width: 1209px;
+  border-radius: 9.5px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px 0 #eeeeee;
+  transition: box-shadow 320ms var(--ease-out);
+}
+.hist-card.is-open { box-shadow: 0 12px 36px 0 #e6e9eb; }
+.hist-card__head { position: relative; height: 131px; }
+.hist-card__title { position: absolute; left: 32px; top: 22.75px; font: 600 35px/85.5px var(--font-head); color: #000000; white-space: nowrap; }
+.pill.hist-card__date { position: absolute; left: 792px; top: 67px; width: 182.29px; padding: 0 0 1px; cursor: default; }
+.pill.hist-card__date:hover { background: var(--chip); box-shadow: inset 0 0 0 1px var(--line); }
+.pill.hist-card__date:active { transform: none; }
+.hist-card--mehilainen .pill.hist-card__date { left: 801px; }
+.hist-card__review { position: absolute; left: 995px; top: 67px; --tx: 62px; }
+.hist-card.is-open .hist-card__review { background: var(--chip-hover); }
+.hist-card.is-open .hist-card__review img.pill__chev-down { transform: rotate(180deg); }
+.hist-card.is-open .hist-card__review:hover img.pill__chev-down { transform: rotate(180deg) translateY(2px); }
+
+.hist-card__panel { height: 0; overflow: hidden; transition: height 520ms var(--ease-in-out); }
+.hist-card__body {
+  margin: 0 32px;
+  padding: 26px 0 34px;
+  border-top: 1px solid var(--line);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 280ms ease, transform 520ms var(--ease-out);
+}
+.hist-card.is-open .hist-card__body { opacity: 1; transform: none; transition-delay: 120ms, 80ms; }
+.hist-card__meta { display: flex; gap: 56px; margin: 0; }
+.hist-card__meta dt { font: 600 15px/20px var(--font-body); color: var(--blue); letter-spacing: 0.02em; }
+.hist-card__meta dd { margin: 4px 0 0; font: 400 20.19px/28px var(--font-body); color: #000000; }
+.hist-card__summary { margin-top: 18px; max-width: 980px; font: 400 20.19px/30px var(--font-body); color: var(--ink-body); }
+
+.hist__actions { display: flex; margin: 92px 0 0 885px; height: 48px; }
+.pill.onb-pill.hist__modify { width: 183px; --tx: 63px; }
+.pill.onb-pill.hist__confirm { width: 261px; margin-left: 15px; --tx: 36px; --ix: 224px; }

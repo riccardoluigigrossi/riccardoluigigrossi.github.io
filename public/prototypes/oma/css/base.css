@@ -1,0 +1,379 @@
+/* =========================================================
+   Oma prototype: tokens, shell, shared components
+   Design canvas: 1440px wide (Figma desktop frames).
+   The whole app is scaled to the window width with CSS zoom,
+   so every value below is authored in Figma pixels.
+   ========================================================= */
+
+:root {
+  /* colour */
+  --blue: #0066a1;            /* primary text, links, chip text */
+  --blue-hover: #00527f;
+  --ink: #3e3e3e;             /* headings */
+  --ink-75: rgba(0, 0, 0, 0.75);
+  --ink-body: #404040;
+  --chip: #f2f7fa;            /* chip + pill fill */
+  --chip-hover: #e4eff5;
+  --line: #e3ecee;            /* hairlines, pill outline */
+  --green: #a5d867;           /* nav indicator, confirmed text */
+  --green-bg: #f0ffde;
+  --review: #ff9933;
+  --review-bg: #ffebd7;
+  --danger: #c40404;
+  --danger-bg: #ffd7d7;
+  --chat-oma: #99c4da;
+
+  /* elevation + shape */
+  --shadow-card: 0 8px 48px 0 #eeeeee, 0 4px 4px 0 rgba(66, 71, 76, 0.06), 0 0 1px 0 rgba(66, 71, 76, 0.32);
+  --shadow-card-hover: 0 14px 56px 0 #e6e6e6, 0 6px 10px 0 rgba(66, 71, 76, 0.08), 0 0 1px 0 rgba(66, 71, 76, 0.32);
+  --r-card: 19px;
+  --r-chip: 9.5px;
+  --r-pill: 28.5px;
+
+  /* type */
+  --font-head: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Open Sans', system-ui, sans-serif;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --t-fade: 460ms;
+
+  --zoom: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: #ffffff; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+img { display: block; max-width: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, ul { margin: 0; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- app frame ---------- */
+#app {
+  width: 1440px;
+  zoom: var(--zoom);
+  position: relative;
+  min-height: calc(100vh / var(--zoom));
+  background: #ffffff;
+}
+#stage { position: relative; }
+
+.screen {
+  position: relative;
+  width: 1425px;                          /* Figma main column (1440 minus scrollbar) */
+  min-height: calc(var(--h, 1855) * 1px);
+  background: #ffffff;
+}
+.screen.is-entering { opacity: 0; }
+.screen.is-entering.is-in {
+  opacity: 1;
+  transition: opacity var(--t-fade) var(--ease-out) 150ms;   /* fade-through: starts as the old screen clears */
+}
+.screen.is-leaving {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.4, 0, 1, 1);
+  z-index: 1;
+}
+.screen.is-leaving.is-out { opacity: 0; }
+.screen.is-entering.instant, .screen.is-leaving.instant { transition: none; }
+
+/* staggered reveal for elements inside an entering screen */
+[data-reveal] { opacity: 0; }
+.screen.is-in [data-reveal],
+.screen.is-static [data-reveal] {
+  animation: oma-reveal-up 760ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 1ms);
+}
+.screen.is-in [data-reveal="fade"], .screen.is-static [data-reveal="fade"] { animation-name: oma-reveal-fade; }
+.screen.is-in [data-reveal="scale"], .screen.is-static [data-reveal="scale"] { animation-name: oma-reveal-scale; }
+.screen.is-in [data-reveal="left"], .screen.is-static [data-reveal="left"] { animation-name: oma-reveal-left; }
+.screen.is-in [data-reveal="right"], .screen.is-static [data-reveal="right"] { animation-name: oma-reveal-right; }
+.screen.no-reveal [data-reveal] { animation: none !important; opacity: 1; }
+/* the same reveal rules inside an open modal */
+.oma-modal-layer.is-open [data-reveal] { animation: oma-reveal-up 760ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.oma-modal-layer.is-open [data-reveal="fade"] { animation-name: oma-reveal-fade; }
+.oma-modal-layer.is-open [data-reveal="scale"] { animation-name: oma-reveal-scale; }
+
+@keyframes oma-reveal-up    { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes oma-reveal-fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes oma-reveal-scale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes oma-reveal-left  { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes oma-reveal-right { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Oma navigation (Header [oda-navigation]) ---------- */
+.oma-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 1440px;
+  height: 85px;
+  background: #ffffff;
+  box-shadow: 0 1px 0 0 var(--line);
+  transition: transform 560ms var(--ease-out), opacity 400ms var(--ease-out);
+}
+.oma-nav.is-hidden { position: absolute; transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+.oma-nav__logo { position: absolute; left: 35.02px; top: 28.44px; width: 92.3854px; height: 29.8732px; }
+.oma-nav__logo img { width: 92.3854px; height: 29.8732px; }
+
+.oma-nav__tab {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  height: 85px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  color: var(--blue);
+  font: 600 14px/21px var(--font-body);
+  white-space: nowrap;
+}
+.oma-nav__tab img { margin-top: 18px; width: 24px; height: 24px; transition: transform 320ms var(--ease-spring); }
+.oma-nav__tab span { margin-top: 4px; transition: color 200ms ease; }
+.oma-nav__tab[data-tab="info"] img { transform: rotate(180deg); }
+.oma-nav__tab:hover img { transform: translateY(-2px); }
+.oma-nav__tab[data-tab="info"]:hover img { transform: rotate(180deg) translateY(2px); }
+.oma-nav__tab:hover span { color: var(--blue-hover); }
+
+.oma-nav__ind {
+  position: absolute;
+  left: 0;
+  width: 57px;
+  height: 4px;
+  background: var(--green);
+  transform: translateX(calc(var(--ind-x, 259.66px) - 28.5px)) scaleX(var(--ind-s, 1));
+  transition: transform 620ms var(--ease-out), opacity 300ms ease;
+  pointer-events: none;
+}
+.oma-nav__ind--top { top: 0; }
+.oma-nav__ind--bottom { top: 81px; }
+.oma-nav.no-tab .oma-nav__ind { opacity: 0; }
+
+.oma-nav__login,
+.oma-nav__lang {
+  position: absolute;
+  top: 0;
+  height: 85px;
+  border-left: 1px solid var(--line);
+  color: var(--blue);
+  font: 600 14px/17.5px var(--font-body);
+  cursor: pointer;
+}
+.oma-nav__login { left: 1219.55px; width: 121px; }
+.oma-nav__login img { position: absolute; left: 12px; top: 30.5px; width: 24px; height: 24px; }
+.oma-nav__login span { position: absolute; left: 41.9px; top: 33.75px; }
+.oma-nav__lang { left: 1341.55px; width: 98.45px; }
+.oma-nav__lang span { position: absolute; left: 25.9px; top: 34.5px; text-transform: uppercase; }
+.oma-nav__lang img { position: absolute; left: 44.18px; top: 30.5px; width: 24px; height: 24px; transition: transform 300ms var(--ease-out); }
+.oma-nav__login:hover, .oma-nav__lang:hover { background: #f8fbfc; }
+.oma-nav__lang:hover img { transform: translateY(2px); }
+
+/* ---------- typography helpers ---------- */
+.t-h1 { font: 600 66.5px/85.5px var(--font-head); color: var(--ink); letter-spacing: 0; }
+.t-h2 { font: 600 47.5px/61.75px var(--font-head); color: var(--ink); }
+.t-card-title { font: 600 28.5px/32px var(--font-head); color: var(--ink-75); }
+.t-accent { color: var(--blue); }
+
+/* ---------- chips (Div [sc-eDWCr] tags) ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-chip);
+  background: var(--chip);
+  color: var(--blue);
+  font: 700 16.625px/24.7px var(--font-body);
+  white-space: nowrap;
+  transition: background-color 200ms ease, transform 200ms var(--ease-out), color 200ms ease;
+}
+button.chip, a.chip, .chip[data-go], .chip[data-action] { cursor: pointer; }
+button.chip:hover, a.chip:hover, .chip[data-go]:hover, .chip[data-action]:hover { background: var(--chip-hover); }
+button.chip:active, a.chip:active, .chip[data-go]:active, .chip[data-action]:active { transform: scale(0.96); }
+.chip--review { background: var(--review-bg); color: var(--review); }
+.chip--danger { background: var(--danger-bg); color: var(--danger); }
+.chip--danger:hover { background: #ffc6c6 !important; }
+.chip--confirmed { background: var(--green-bg); color: var(--green); }
+
+/* ---------- cards (Div [sc-ftTHYK]) ---------- */
+.card {
+  position: relative;
+  background: #ffffff;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 320ms var(--ease-out), transform 320ms var(--ease-out);
+}
+.card.is-hoverable:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+
+/* ---------- pill buttons (Button [sc-eDWCr]) ---------- */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--blue);
+  font: 600 17px/19px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 220ms ease, box-shadow 220ms ease, transform 220ms var(--ease-out);
+}
+.pill:hover { background: var(--chip-hover); box-shadow: inset 0 0 0 1px #d3e3ea; }
+.pill:active { transform: scale(0.97); }
+.pill img { width: 24px; height: 24px; transition: transform 300ms var(--ease-out); }
+.pill:hover img.pill__chev-right { transform: translateX(3px); }
+.pill:hover img.pill__chev-down { transform: translateY(2px); }
+.pill.is-loading { pointer-events: none; color: transparent; }
+.pill.is-loading img { opacity: 0; }
+.pill.is-loading::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 20px; height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0, 102, 161, 0.2);
+  border-top-color: var(--blue);
+  animation: oma-spin 700ms linear infinite;
+}
+@keyframes oma-spin { to { transform: rotate(360deg); } }
+
+/* ---------- modal ---------- */
+.oma-modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+}
+.oma-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(196, 196, 196, 0.5);
+  backdrop-filter: blur(0px);
+  opacity: 0;
+  transition: opacity 480ms var(--ease-out), backdrop-filter 480ms var(--ease-out);
+}
+.oma-modal-layer.is-open .oma-modal-backdrop { opacity: 1; backdrop-filter: blur(1.5px); }
+.oma-modal {
+  position: relative;
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition: opacity 480ms var(--ease-out), transform 620ms var(--ease-out);
+}
+.oma-modal-layer.is-open .oma-modal { opacity: 1; transform: none; }
+.oma-modal-layer.is-closing .oma-modal { opacity: 0; transform: translateY(16px) scale(0.985); transition-duration: 320ms; }
+.oma-modal-layer.is-closing .oma-modal-backdrop { opacity: 0; transition-duration: 360ms; }
+
+/* ---------- toast notification ---------- */
+.oma-toast {
+  position: fixed;
+  top: 101px;
+  right: 24px;
+  z-index: 90;
+  width: 400px;
+  display: grid;
+  grid-template-columns: 35px 1fr 20px;
+  gap: 16px;
+  align-items: start;
+  padding: 20px 20px 20px 22px;
+  background: #ffffff;
+  border-radius: var(--r-card);
+  box-shadow: 0 18px 60px rgba(0, 40, 70, 0.14), 0 4px 10px rgba(66, 71, 76, 0.08), 0 0 1px rgba(66, 71, 76, 0.32);
+  transform: translateX(calc(100% + 40px));
+  opacity: 0;
+  transition: transform 700ms var(--ease-out), opacity 400ms ease;
+  cursor: pointer;
+}
+.oma-toast.is-in { transform: none; opacity: 1; }
+.oma-toast.is-out { transform: translateX(calc(100% + 40px)); opacity: 0; transition-duration: 480ms; }
+.oma-toast__icon { width: 35px; height: 35px; position: relative; }
+.oma-toast__icon img { position: absolute; left: 3.125px; top: 6.04px; width: 28.7503px; height: 22.9167px; }
+.oma-toast__title { font: 600 20px/26px var(--font-head); color: var(--ink-75); }
+.oma-toast__body { margin-top: 4px; font: 400 15px/22px var(--font-body); color: var(--ink-body); }
+.oma-toast__close { width: 20px; height: 20px; color: #8aa3b1; font-size: 20px; line-height: 20px; text-align: center; }
+.oma-toast__close:hover { color: var(--blue); }
+.oma-toast__bar { position: absolute; left: 22px; right: 22px; bottom: 10px; height: 3px; border-radius: 3px; background: var(--chip); overflow: hidden; }
+.oma-toast__bar i { position: absolute; inset: 0; background: var(--green); transform-origin: left; animation: oma-toast-bar linear both; }
+@keyframes oma-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- hotspot hint (Figma-like flash on a click that hits nothing) ---------- */
+.hint-hotspots :is([data-go], [data-action], button, a, input, .hotspot) {
+  animation: oma-hotspot 900ms ease-out;
+}
+@keyframes oma-hotspot {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 102, 161, 0); }
+  20%  { box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.45), inset 0 0 0 999px rgba(0, 102, 161, 0.08); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 102, 161, 0), inset 0 0 0 999px rgba(0, 102, 161, 0); }
+}
+
+/* ---------- prototype screen menu (bottom-left) ---------- */
+.proto-menu { position: fixed; left: 16px; bottom: 16px; z-index: 100; font-family: var(--font-body); }
+.proto-menu__btn {
+  width: 40px; height: 40px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 40, 70, 0.16), 0 0 1px rgba(66, 71, 76, 0.4);
+  display: grid; place-items: center;
+  opacity: 0.55;
+  transition: opacity 200ms ease, transform 200ms var(--ease-out);
+}
+.proto-menu__btn:hover, .proto-menu.is-open .proto-menu__btn { opacity: 1; transform: scale(1.05); }
+.proto-menu__btn svg { width: 18px; height: 18px; }
+.proto-menu__panel {
+  position: absolute; left: 0; bottom: 52px;
+  width: 300px; max-height: 70vh; overflow: auto;
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 18px 60px rgba(0, 40, 70, 0.18), 0 0 1px rgba(66, 71, 76, 0.4);
+  opacity: 0; transform: translateY(8px) scale(0.98); transform-origin: bottom left;
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 320ms var(--ease-out);
+}
+.proto-menu.is-open .proto-menu__panel { opacity: 1; transform: none; pointer-events: auto; }
+.proto-menu__head { padding: 6px 10px 8px; font: 700 11px/14px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: #8aa3b1; }
+.proto-menu__item {
+  display: flex; gap: 10px; align-items: baseline; width: 100%;
+  padding: 8px 10px; border-radius: 8px; text-align: left;
+  font: 600 14px/18px var(--font-body); color: var(--ink);
+}
+.proto-menu__item small { font: 600 11px/14px var(--font-body); color: #8aa3b1; min-width: 18px; }
+.proto-menu__item:hover { background: var(--chip); color: var(--blue); }
+.proto-menu__item.is-current { color: var(--blue); background: var(--chip); }
+
+/* inside the iPad mockup: no scrollbars (iPadOS overlays them), menu lives outside the device */
+html.is-embed { scrollbar-width: none; }
+html.is-embed::-webkit-scrollbar { display: none; }
+html.is-embed .oma-modal-layer { scrollbar-width: none; }
+html.is-embed .oma-modal-layer::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

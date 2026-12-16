@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import MazeGame from './MazeGame';
 import SnakeGame from './SnakeGame';
@@ -11,6 +11,14 @@ import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
 import { CELL, runSky, type Grid, type Sky } from './grid';
 import { mazePreview, snakePreview } from './gamePreviews';
+
+// Projects with a page of their own, at #/work/<slug>. Each loads only when opened.
+const PRODUCT_PAGES: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
+  'service-atlas': lazy(() => import('./products/ServiceAtlas')),
+  oma: lazy(() => import('./products/Oma')),
+  energylm: lazy(() => import('./products/EnergyLM')),
+  'safety-gate': lazy(() => import('./products/SafetyGate')),
+};
 
 type Access = 'Public' | 'Confidential';
 
@@ -71,6 +79,7 @@ const DECKS = SHOW_EARLIER ? [...PROJECTS, ...EARLIER] : PROJECTS;
 
 // Where a project opens: on its video at #/video/<slug> when it has one, on the deck otherwise.
 function projectRoute(p: Project): string {
+  if (PRODUCT_PAGES[p.slug]) return `#/work/${p.slug}`;
   return p.film ? `#/video/${p.slug}` : `#/pdf/${p.slug}`;
 }
 
@@ -198,6 +207,8 @@ export default function App() {
   const openFilm = hash.startsWith('#/video/')
     ? PROJECTS.find((p) => p.slug === hash.slice('#/video/'.length) && p.film)
     : undefined;
+  const productSlug = hash.startsWith('#/work/') ? hash.slice('#/work/'.length) : '';
+  const ProductPage = PRODUCT_PAGES[productSlug];
   return (
     <>
       <div className={SHELL}>
@@ -207,6 +218,11 @@ export default function App() {
       </div>
       {hash === '#/snake' && <SnakeGame />}
       {hash === '#/maze' && <MazeGame />}
+      {ProductPage && (
+        <Suspense fallback={null}>
+          <ProductPage key={productSlug} />
+        </Suspense>
+      )}
       {openFilm && (
         <VideoOverlay
           key={openFilm.slug}

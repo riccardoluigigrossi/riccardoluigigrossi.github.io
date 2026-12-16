@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Visualizer - Sales Engineer</title>
+<link rel="stylesheet" href="../shared/proto.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="proto-viewport"><div class="proto-frame">
+<div class="proto-stage" data-w="1280" data-h="1024" data-title="Portfolio Visualizer - Sales Engineer">
+
+  <!-- ============ Canvas (relations map, cartesian graph, radar chart) ============ -->
+  <div class="cv" id="cv">
+    <div class="cv-inner" id="cvInner">
+      <div class="cv-group" id="cvGroup">
+        <div class="legend" id="legendCat">
+          <p><i style="background:#da1e28"></i>Repair</p>
+          <p><i style="background:#0f62fe"></i>Modernization</p>
+          <p><i style="background:#f1c21b"></i>Maintenance</p>
+        </div>
+        <div class="legend is-out" id="legendRadar"></div>
+
+        <!-- cartesian axes -->
+        <div class="axes is-out" id="axes">
+          <div class="axis axis-y"><img src="assets/axis-y.svg" alt="" width="14.7279" height="836.5"></div>
+          <div class="axis axis-x"><img src="assets/axis-x.svg" alt="" width="14.7279" height="836.5"></div>
+          <p class="axis-label axis-label-x" id="axisLabelX">Cost-effectiveness</p>
+          <p class="axis-label axis-label-y" id="axisLabelY">Increased Reliability</p>
+        </div>
+
+        <svg class="cv-svg" id="cvSvg" width="1280" height="1024" viewBox="0 0 1280 1024" aria-hidden="true">
+          <g id="radarGrid" class="radar-grid"></g>
+          <g id="radarSeries"></g>
+          <g id="links"></g>
+        </svg>
+        <div class="radar-labels is-out" id="radarLabels"></div>
+        <div class="nodes" id="nodes"></div>
+      </div>
+
+      <p class="cv-placeholder is-out" id="placeholder">Set parameters to show graph</p>
+
+      <div class="zoom" id="zoom">
+        <span class="zoom-sign">&#8211;</span>
+        <span class="zoom-rail"><span class="zoom-fill"></span><span class="zoom-knob"></span></span>
+        <span class="zoom-sign">+</span>
+      </div>
+      <img class="cv-search" id="search" src="assets/search.svg" alt="" width="14.242" height="14.242">
+
+      <div class="tip" id="tip" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- ============ Left panel ============ -->
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <h1 class="panel-title">Portfolio Visualizer</h1>
+      <p class="panel-sub">Services for Drives</p>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" class="tab" role="tab" data-tab="filters">Filters</button>
+      <button type="button" class="tab" role="tab" data-tab="views">Views</button>
+      <button type="button" class="tab" role="tab" data-tab="updates">Updates<span class="tab-badge" id="tabBadge" aria-hidden="true"></span></button>
+      <span class="tab tab-overflow"><img src="assets/overflow-menu-vertical.svg" alt="" width="16" height="16"></span>
+      <span class="tab-indicator" id="tabIndicator"></span>
+    </div>
+
+    <!-- Filters -->
+    <div class="pane" id="paneFilters" data-pane="filters">
+      <h2 class="sec-title" style="top:31px">Values</h2>
+      <div class="dd" data-dd="cv" style="top:79px">
+        <p class="dd-label">Customer Values</p>
+        <div class="dd-field" data-hotspot></div>
+        <p class="dd-helper">e.g. Increased Reliability</p>
+      </div>
+      <div class="dd is-static" style="top:183px">
+        <p class="dd-label">Customer Segments</p>
+        <div class="dd-field"><span class="dd-text is-ph">Select or type</span><img class="dd-chev" src="assets/chevron-down.svg" alt="" width="16" height="16"></div>
+        <p class="dd-helper">e.g. Optimizer</p>
+      </div>
+      <h2 class="sec-title" style="top:297px">Drive</h2>
+      <div class="dd is-static" style="top:345px">
+        <p class="dd-label">Drive Family</p>
+        <div class="dd-field"><span class="dd-text is-ph">Select or type</span><img class="dd-chev" src="assets/chevron-down.svg" alt="" width="16" height="16"></div>
+        <p class="dd-helper">e.g. ABC123, Frame 6</p>
+      </div>
+      <div class="dd is-static" style="top:449px">
+        <p class="dd-label">Drive Age</p>
+        <div class="dd-field"><span class="dd-text is-ph">Select or type</span><img class="dd-chev" src="assets/chevron-down.svg" alt="" width="16" height="16"></div>
+        <p class="dd-helper">e.g. 11-15 y</p>
+      </div>
+      <h2 class="sec-title" style="top:563px">Scenario</h2>
+      <div class="dd-fluid" style="top:613px">
+        <p class="dd-label">Customer Scenario</p>
+        <span class="dd-text is-ph">Select or type</span>
+        <img class="dd-chev" src="assets/chevron-down.svg" alt="" width="16" height="16">
+      </div>
+      <div class="dd is-static" style="top:695px">
+        <p class="dd-label">Service Scenario</p>
+        <div class="dd-field"><span class="dd-text is-ph">Select or type</span><img class="dd-chev" src="assets/chevron-down.svg" alt="" width="16" height="16"></div>
+        <p class="dd-helper">e.g. Repair</p>
+      </div>
+    </div>
+
+    <!-- Views -->
+    <div class="pane" id="paneViews" data-pane="views">
+      <h2 class="sec-title" style="top:17px">Graph</h2>
+      <div class="radios" style="top:62px" role="radiogroup">
+        <button type="button" class="radio" role="radio" data-graph="cartesian"><span class="radio-ic"></span>Cartesian Graph</button>
+        <button type="button" class="radio" role="radio" data-graph="radar"><span class="radio-ic"></span>Radar Chart</button>
+        <span class="radio is-static" data-graph="matrix"><span class="radio-ic"></span>Matrix Diagram</span>
+      </div>
+      <h2 class="sec-title" style="top:168px">Parameters</h2>
+      <div id="params"></div>
+    </div>
+
+    <!-- Updates -->
+    <div class="pane" id="paneUpdates" data-pane="updates">
+      <div class="notif notif-info" id="notifInfo">
+        <img class="notif-ic" src="assets/info-filled.svg" alt="" width="20" height="20">
+        <div class="notif-text">
+          <p class="notif-title">Change in Values for Preventive Maintenance</p>
+          <button type="button" class="notif-msg" id="notifInfoMsg">&#8220;Cost-effective&#8221; is now associated with Preventive Maintenance. <span class="notif-link">Read the service card.</span></button>
+        </div>
+        <button type="button" class="notif-close" data-dismiss="info" aria-label="Close notification"><img src="assets/close.svg" alt="" width="16" height="16"></button>
+      </div>
+      <div class="notif notif-success" id="notifSuccess">
+        <img class="notif-ic" src="assets/success-filled.svg" alt="" width="20" height="20">
+        <div class="notif-text">
+          <p class="notif-title">New Service Added: DriveSense+</p>
+          <p class="notif-msg">A new service has been added to the portfolio. <span class="notif-link">Read the service card.</span></p>
+        </div>
+        <button type="button" class="notif-close" data-dismiss="success" aria-label="Close notification"><img src="assets/close.svg" alt="" width="16" height="16"></button>
+      </div>
+      <div class="accordion" id="archive">
+        <span>Archive</span><img src="assets/chevron-down-accordion.svg" alt="" width="16" height="16">
+      </div>
+    </div>
+  </aside>
+  <div class="panel-line"></div>
+
+  <!-- ============ Overlays (service cards, comparison) ============ -->
+  <div class="ov" id="ov" hidden>
+    <div class="ov-backdrop" id="ovBackdrop"></div>
+    <div class="ov-cards" id="ovCards"></div>
+  </div>
+
+</div>
+</div></div>
+<script src="../shared/proto.js"></script>
+<script src="data.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
