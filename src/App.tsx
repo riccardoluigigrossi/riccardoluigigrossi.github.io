@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import MazeGame from './MazeGame';
 import SnakeGame from './SnakeGame';
@@ -6,11 +6,18 @@ import SnakeDestroy from './SnakeDestroy';
 import ProjectOverlay from './ProjectOverlay';
 import PdfViewer from './PdfViewer';
 import VideoOverlay from './VideoOverlay';
-import { installTabSnake } from './tabSnake';
 import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
 import { CELL, runSky, type Grid, type Sky } from './grid';
 import { mazePreview, snakePreview } from './gamePreviews';
+
+// Projects with a page of their own, at #/work/<slug>. Each loads only when opened.
+const PRODUCT_PAGES: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
+  'service-atlas': lazy(() => import('./products/ServiceAtlas')),
+  oma: lazy(() => import('./products/Oma')),
+  energylm: lazy(() => import('./products/EnergyLM')),
+  'safety-gate': lazy(() => import('./products/SafetyGate')),
+};
 
 type Access = 'Public' | 'Confidential';
 
@@ -71,6 +78,7 @@ const DECKS = SHOW_EARLIER ? [...PROJECTS, ...EARLIER] : PROJECTS;
 
 // Where a project opens: on its video at #/video/<slug> when it has one, on the deck otherwise.
 function projectRoute(p: Project): string {
+  if (PRODUCT_PAGES[p.slug]) return `#/work/${p.slug}`;
   return p.film ? `#/video/${p.slug}` : `#/pdf/${p.slug}`;
 }
 
@@ -191,13 +199,14 @@ function useIsNarrow() {
 export default function App() {
   const hash = useHashRoute();
   const isNarrow = useIsNarrow();
-  useEffect(() => installTabSnake(), []);
   const openProject = hash.startsWith('#/pdf/')
     ? DECKS.find((p) => p.slug === hash.slice('#/pdf/'.length) && p.pages)
     : undefined;
   const openFilm = hash.startsWith('#/video/')
     ? PROJECTS.find((p) => p.slug === hash.slice('#/video/'.length) && p.film)
     : undefined;
+  const productSlug = hash.startsWith('#/work/') ? hash.slice('#/work/'.length) : '';
+  const ProductPage = PRODUCT_PAGES[productSlug];
   return (
     <>
       <div className={SHELL}>
@@ -207,6 +216,11 @@ export default function App() {
       </div>
       {hash === '#/snake' && <SnakeGame />}
       {hash === '#/maze' && <MazeGame />}
+      {ProductPage && (
+        <Suspense fallback={null}>
+          <ProductPage key={productSlug} />
+        </Suspense>
+      )}
       {openFilm && (
         <VideoOverlay
           key={openFilm.slug}
@@ -251,8 +265,10 @@ const SHORTCUT_HELP: [string, string][] = [
   ['?', 'close'],
 ];
 
+// The idle creature is switched off for now; set this to true to bring it back.
+const IDLE_CREATURE = false;
 // Leave the page alone this long and the creature comes out. ?idle=5 shortens it.
-const IDLE_MS = (Number(SEARCH.get('idle')) || 45) * 1000;
+const IDLE_MS = (Number(SEARCH.get('idle')) || 70) * 1000;
 const ACTIVITY_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'resize', 'scroll'];
 
 // Calls `onActivity` when the visitor does something. Browsers also fire pointermove
@@ -358,7 +374,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [xray]);
 
-  // The creature out on its own, eating the page, until the visitor is back.
+  // The creature out on its own, eating the page and then roaming what's left,
+  // until the visitor is back.
   const [roam, setRoam] = useState<'off' | 'out'>('off');
   const roamRef = useRef(roam);
   roamRef.current = roam;
@@ -572,12 +589,13 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   };
 
   // The creature plays eventually: after IDLE_MS of nobody touching anything it
-  // does exactly what clicking it does, only crawling in from the side. Any sign
-  // of life and the page is back at once. Mouse-and-trackpad screens only: on a
-  // touch screen, sitting still usually just means someone is reading. Not in
-  // the x-ray view either: there the page is being looked at, not eaten.
+  // does what clicking it does, only crawling in from the side, and once the page
+  // is gone it stays, wandering the empty screen. Any sign of life and the page
+  // is back at once. Mouse-and-trackpad screens only: on a touch screen,
+  // sitting still usually just means someone is reading. Not in the x-ray view
+  // either: there the page is being looked at, not eaten.
   useEffect(() => {
-    if (!hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
+    if (!IDLE_CREATURE || !hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (roam === 'out') return listenForActivity(() => setRoam('off'));
     let timer = 0;
@@ -1083,7 +1101,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
           );
         })}
       <AsciiWeather kind={activeSky} daylight={daylight} />
-      {roam === 'out' && !routeOpen && destroy === 'idle' && <SnakeDestroy fromSide />}
+      {roam === 'out' && !routeOpen && destroy === 'idle' && <SnakeDestroy fromSide roamWhenDone />}
       {destroy === 'falling' && (
         <SnakeDestroy epicenter={epicenter} initialBody={initialSnakeBody} />
       )}

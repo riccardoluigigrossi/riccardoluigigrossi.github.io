@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Safety Gate Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Real phones get the prototype full screen, without the drawn device and Safari chrome.
+    // Portfolio: inside the product page's frame it always draws the phone.
+    if (window.self === window.top && Math.min(window.innerWidth, screen.width) <= 500 && matchMedia('(pointer: coarse)').matches) {
+      document.documentElement.classList.add('is-native');
+    }
+    // ?spec=home or ?spec=detail renders one page flat at 1x, for comparing against the Figma frames.
+    (function () {
+      var spec = new URLSearchParams(location.search).get('spec');
+      if (spec) document.documentElement.classList.add('is-spec', 'is-spec-' + spec);
+    })();
+  </script>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="device-wrap" id="deviceWrap">
+    <div class="device" id="device">
+      <div class="device-shadow"></div>
+
+      <div class="screen" id="screen">
+
+        <!-- ===================== HOME ===================== -->
+        <section class="page page-home" id="pageHome" aria-label="Safety Gate homepage">
+          <div class="scroller" id="scrollHome">
+
+            <header class="topbar">
+              <img class="topbar-logo" src="assets/img/safety-gate-logo.svg" alt="Safety Gate">
+              <div class="topbar-actions">
+                <button class="lang-btn pressable btn-dim" type="button" aria-label="Language: English">
+                  <img src="assets/icons/globe.svg" alt=""><span>EN</span>
+                </button>
+                <button class="search-btn pressable btn-dim" type="button" data-action="focus-search" aria-label="Search">
+                  <img src="assets/icons/search.svg" alt="">
+                </button>
+              </div>
+            </header>
+
+            <div class="search-area">
+              <div class="search-field">
+                <input class="search-input" id="searchInput" type="search" placeholder="Search by product name or category..." autocomplete="off" spellcheck="false" aria-label="Search by product name or category">
+                <img class="search-icon" src="assets/icons/search-input.svg" alt="">
+              </div>
+              <div class="chips" data-hscroll>
+                <button class="chip pressable" type="button" style="width:63.78px">Toys</button>
+                <button class="chip pressable" type="button" style="width:106.8px">Electronics</button>
+                <button class="chip pressable" type="button" style="width:103.2px">Cosmetics</button>
+                <button class="chip pressable" type="button" style="width:96.19px">Vehicle</button>
+                <button class="chip pressable" type="button" style="width:71.02px">Other</button>
+              </div>
+            </div>
+
+            <section class="alerts" id="recentAlerts">
+              <div class="section-head">
+                <h2 class="h2">Recent Alerts</h2>
+                <button class="link-btn pressable btn-dim" type="button">View all</button>
+              </div>
+
+              <div class="alert-grid">
+                <article class="card pressable">
+                  <div class="card-media">
+                    <img class="img-blocks" src="assets/img/blocks.jpg" alt="Wooden building blocks set">
+                    <span class="badge badge-red">Stop Using</span>
+                  </div>
+                  <div class="card-body">
+                    <h3 class="card-title"><span>M&amp;D<br>Building Blocks</span></h3>
+                    <dl class="card-meta">
+                      <dt>Risk:</dt><dd class="risk">Choking</dd>
+                      <dt class="why-label">Why:</dt><dd>Small parts<br>can detach</dd>
+                    </dl>
+                  </div>
+                </article>
+
+                <a class="card pressable" id="cardCharger" href="#alert/charmast-portable-charger" data-action="open-detail" aria-label="Charmast Portable Charger, recall, fire risk">
+                  <div class="card-media">
+                    <img class="img-charger" src="assets/img/charger.jpg" alt="Portable power bank charger">
+                    <span class="badge badge-yellow">Recall</span>
+                  </div>
+                  <div class="card-body">
+                    <h3 class="card-title"><span>Charmast<br>Portable Charger</span></h3>
+                    <dl class="card-meta">
+                      <dt>Risk:</dt><dd class="risk">Fire</dd>
+                      <dt class="why-label">Why:</dt><dd>Battery<br>overheating</dd>
+                    </dl>
+                  </div>
+                </a>
+
+                <article class="card pressable">
+                  <div class="card-media">
+                    <img class="img-car" src="assets/img/car.jpg" alt="Makeup palette with eyeshadows">
+                    <span class="badge badge-green">Repair</span>
+                  </div>
+                  <div class="card-body">
+                    <h3 class="card-title"><span>Makeup Palette<br>with Eyeshadows</span></h3>
+                    <dl class="card-meta is-lg" style="row-gap:10.3px">
+                      <dt>Risk:</dt><dd class="risk">Chemical</dd>
+                      <dt class="why-label">Why:</dt><dd>Seating in<br>bad polymer</dd>
+                    </dl>
+                  </div>
+                </article>
+
+                <article class="card pressable">
+                  <div class="card-media">
+                    <img class="img-ring" src="assets/img/teething-ring.png" alt="Baby teething ring">
+                    <span class="badge badge-blue">Re-labeling</span>
+                  </div>
+                  <div class="card-body">
+                    <h3 class="card-title"><span>Baby Teething<br>Ring</span></h3>
+                    <dl class="card-meta is-lg" style="row-gap:11.3px">
+                      <dt>Risk:</dt><dd class="risk">Choking</dd>
+                      <dt class="why-label">Why:</dt><dd>Not for children<br>&lt;1 year</dd>
+                    </dl>
+                  </div>
+                </article>
+              </div>
+
+              <button class="load-more pressable" type="button">Load more alerts</button>
+            </section>
+
+            <section class="how" aria-labelledby="howTitle">
+              <h2 class="h2" id="howTitle">How Safety Gate works</h2>
+              <ol class="how-list">
+                <li class="how-item">
+                  <span class="how-icon"><img src="assets/icons/how-alert.svg" alt=""></span>
+                  <div class="how-text">
+                    <h3 class="h3">Unsafe product identified</h3>
+                    <p>Authorities test and find dangerous products</p>
+                  </div>
+                </li>
+                <li class="how-item">
+                  <span class="how-icon"><img src="assets/icons/how-shield.svg" alt=""></span>
+                  <div class="how-text">
+                    <h3 class="h3">Authorities act</h3>
+                    <p>Products are recalled or banned from sale</p>
+                  </div>
+                </li>
+                <li class="how-item">
+                  <span class="how-icon"><img src="assets/icons/how-bell.svg" alt=""></span>
+                  <div class="how-text">
+                    <h3 class="h3">Consumers are informed</h3>
+                    <p>Alerts are published so you can stay safe</p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <section class="actions" id="takeAction" aria-labelledby="actionTitle">
+              <h2 class="h2" id="actionTitle">Take Action</h2>
+              <div class="report-card" id="reportCard">
+                <div class="report-icon"><img src="assets/icons/report-doc.svg" alt=""></div>
+                <h3>Report a dangerous product</h3>
+                <p>Help protect others by reporting<br>unsafe products you find</p>
+                <button class="btn-orange pressable" type="button">Report product</button>
+              </div>
+            </section>
+
+            <footer class="footer">
+              <p class="footer-lead">This site is managed by the Directorate-General for Justice and Consumers. Safety Gate is the EU rapid alert system for dangerous products.</p>
+              <div class="footer-cols">
+                <div>
+                  <h3>About</h3>
+                  <ul><li>About Safety Gate</li><li>How it works</li><li>Statistics</li></ul>
+                </div>
+                <div>
+                  <h3>Resources</h3>
+                  <ul><li>For businesses</li><li>For authorities</li><li>FAQ</li></ul>
+                </div>
+              </div>
+              <div class="footer-legal">
+                <ul><li>Accessibility</li><li>Privacy policy</li><li>Legal notice</li><li>Language policy</li><li>Cookies</li><li>Contact</li></ul>
+              </div>
+            </footer>
+          </div>
+          <div class="page-dim" id="dimHome"></div>
+        </section>
+
+        <!-- ===================== ALERT DETAIL ===================== -->
+        <section class="page page-detail" id="pageDetail" aria-label="Alert: Charmast Portable Charger" hidden>
+          <div class="scroller" id="scrollDetail">
+            <header class="detail-head">
+              <button class="back-btn pressable btn-dim" type="button" data-action="back">
+                <img src="assets/icons/arrow-left.svg" alt=""><span>Back to alerts</span>
+              </button>
+            </header>
+
+            <div class="detail-body">
+              <div class="hero"><img src="assets/img/charger.jpg" alt="Charmast portable power bank charger"></div>
+              <p class="eyebrow">Electronics</p>
+              <h1 class="h1">Charmast Portable Charger</h1>
+
+              <div class="risk-box" role="note">
+                <img src="assets/icons/risk-alert.svg" alt="">
+                <div>
+                  <p class="risk-label">Risk identified</p>
+                  <p class="risk-title">Fire risk as battery overheats</p>
+                </div>
+              </div>
+
+              <p class="published">Alert published: January 7, 2025</p>
+
+              <section class="todo">
+                <h2 class="h2">What you should do</h2>
+                <p>Return this product to the seller<br>or follow the recall instructions.</p>
+                <button class="btn-outline-light pressable" type="button">
+                  <img src="assets/icons/external-white.svg" alt=""><span>Visit recall page</span>
+                </button>
+              </section>
+
+              <section class="panel id-panel">
+                <h2 class="h2-sm">Product identification</h2>
+                <dl class="kv">
+                  <div class="kv-row"><dt>Brand:</dt><dd>PowerMax</dd></div>
+                  <div class="kv-row"><dt>Model:</dt><dd>PM-20000</dd></div>
+                  <div class="kv-row"><dt>Batch:</dt><dd class="muted">Information not provided</dd></div>
+                  <div class="kv-row"><dt>Barcode:</dt><dd>5901234123457</dd></div>
+                  <div class="kv-row"><dt>Country of origin:</dt><dd>China</dd></div>
+                </dl>
+              </section>
+
+              <section class="why">
+                <h2 class="h2-sm">Why this product is dangerous</h2>
+                <div class="why-card">
+                  <div class="why-block why-block-1">
+                    <h3 class="h3 why-block-head"><img src="assets/icons/danger.svg" alt=""><span>The danger</span></h3>
+                    <p>The lithium-ion battery in this power bank can overheat during charging, potentially causing the device to catch fire or explode. Several incidents have been reported where the device became extremely hot and emitted smoke.</p>
+                  </div>
+                  <div class="why-block why-block-2">
+                    <h3 class="h3 why-block-head"><img src="assets/icons/affected.svg" alt=""><span>Who is affected</span></h3>
+                    <p>Anyone who owns or uses this portable power bank, particularly those who charge it overnight or in enclosed spaces.</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="tech" id="tech">
+                <button class="tech-toggle" type="button" data-action="toggle-tech" aria-expanded="false" aria-controls="techPanel">
+                  <img src="assets/icons/tech-doc.svg" alt="">
+                  <span>Technical details</span>
+                  <img class="tech-chevron" src="assets/icons/chevron-down.svg" alt="">
+                </button>
+                <div class="tech-panel" id="techPanel" role="region" aria-label="Technical details">
+                  <div class="tech-inner">
+                    <dl class="kv">
+                      <div class="kv-row"><dt>Product type:</dt><dd>Portable power bank</dd></div>
+                      <div class="kv-row"><dt>Capacity:</dt><dd>20,000 mAh</dd></div>
+                      <div class="kv-row"><dt>Risk level:</dt><dd>Serious</dd></div>
+                      <div class="kv-row"><dt>Standard:</dt><dd>EN IEC 62368-1</dd></div>
+                      <div class="kv-row"><dt>Alert reference:</dt><dd>A12/00107/25</dd></div>
+                    </dl>
+                  </div>
+                </div>
+              </section>
+
+              <section class="measures">
+                <h2 class="h2-sm">Measures taken</h2>
+                <div class="measure-list">
+                  <div class="measure measure-1">
+                    <span class="measure-icon"><img src="assets/icons/measure-ban.svg" alt=""></span>
+                    <div>
+                      <p class="measure-title">Mandatory recall across EU</p>
+                      <p class="measure-date">January 5, 2026</p>
+                    </div>
+                    <img class="measure-check" src="assets/icons/check-circle.svg" alt="Completed">
+                  </div>
+                  <div class="measure measure-2">
+                    <span class="measure-icon"><img src="assets/icons/measure-globe.svg" alt=""></span>
+                    <div>
+                      <p class="measure-title">Listings removed from online marketplaces</p>
+                      <p class="measure-date">January 6, 2026</p>
+                    </div>
+                    <img class="measure-check" src="assets/icons/check-circle.svg" alt="Completed">
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel related">
+                <h2 class="related-title">Related actions</h2>
+                <div class="related-list">
+                  <button class="related-item pressable" type="button">Official recall website<img src="assets/icons/link-external.svg" alt=""></button>
+                  <button class="related-item pressable" type="button" data-action="view-all"><span style="margin-left:1px">View all alerts</span><img class="flip" src="assets/icons/arrow-left-blue-sm.svg" alt=""></button>
+                  <button class="related-item pressable" type="button" data-action="report"><span style="margin-left:2px">Report an unsafe product</span><img src="assets/icons/report-alert.svg" alt=""></button>
+                </div>
+              </section>
+            </div>
+
+            <footer class="footer">
+              <p class="footer-lead">This site is managed by the Directorate-General for Justice and Consumers. Safety Gate is the EU rapid alert system for dangerous products.</p>
+              <div class="footer-cols">
+                <div>
+                  <h3>About</h3>
+                  <ul><li>About Safety Gate</li><li>How it works</li><li>Statistics</li></ul>
+                </div>
+                <div>
+                  <h3>Resources</h3>
+                  <ul><li>For businesses</li><li>For authorities</li><li>FAQ</li></ul>
+                </div>
+              </div>
+              <div class="footer-legal">
+                <ul><li>Accessibility</li><li>Privacy policy</li><li>Legal notice</li><li>Language policy</li><li>Cookies</li><li>Contact</li></ul>
+              </div>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ===================== SAFARI CHROME ===================== -->
+        <div class="safari" id="safari">
+          <div class="safari-bg"></div>
+          <div class="safari-pill">
+            <div class="safari-pill-bg"><div class="safari-progress" id="safariProgress"></div></div>
+            <button class="safari-aa" type="button" aria-label="Page settings"><img src="assets/icons/safari-aa.svg" alt=""></button>
+            <div class="safari-address">
+              <img src="assets/icons/safari-lock-sm.svg" alt=""><span>safetygate.eu</span>
+            </div>
+            <button class="safari-reload" type="button" data-action="reload" aria-label="Reload"><img src="assets/icons/safari-refresh.svg" alt=""></button>
+          </div>
+          <div class="safari-controls">
+            <button type="button" id="safariBack" data-action="safari-back" aria-label="Back">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7.8 11.6 16 20 24.2"/></svg>
+            </button>
+            <button type="button" id="safariForward" data-action="safari-forward" class="is-disabled" aria-label="Forward">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.8 20.4 16 12 24.2"/></svg>
+            </button>
+            <button type="button" aria-label="Share">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.6v13.2M11.9 8.6 16 4.5l4.1 4.1"/><path d="M12.6 11.8H10.9A2.9 2.9 0 0 0 8 14.7v9.4A2.9 2.9 0 0 0 10.9 27h10.2A2.9 2.9 0 0 0 24 24.1v-9.4a2.9 2.9 0 0 0-2.9-2.9h-1.7"/></svg>
+            </button>
+            <button type="button" aria-label="Bookmarks">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9.6c-2.6-2-6.4-2.4-9.8-1.6a.9.9 0 0 0-.7.9v14.2c0 .6.5 1 1.1.9 3.2-.6 6.7-.2 9.4 1.9 2.7-2.1 6.2-2.5 9.4-1.9.6.1 1.1-.3 1.1-.9V8.9a.9.9 0 0 0-.7-.9c-3.4-.8-7.2-.4-9.8 1.6Z"/><path d="M16 9.6v16.3"/></svg>
+            </button>
+            <button type="button" aria-label="Tabs">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 21.2H9.4A3 3 0 0 1 6.4 18.2V8.6a3 3 0 0 1 3-3h9.6a3 3 0 0 1 3 3v1.2"/><rect x="10.6" y="10" width="15.6" height="15.6" rx="3"/></svg>
+            </button>
+          </div>
+          <button class="safari-hit" type="button" data-action="expand-bar" aria-label="Show toolbar"></button>
+        </div>
+        <div class="home-indicator" id="homeIndicator"></div>
+
+        <!-- ===================== SPLASH ===================== -->
+        <div class="splash" id="splash" data-action="skip-splash">
+          <img class="splash-logo" src="assets/img/safety-gate-logo.svg" alt="Safety Gate">
+          <img class="splash-ec" src="assets/img/european-commission.svg" alt="European Commission">
+        </div>
+
+      </div>
+
+      <img class="device-body" src="assets/img/iphone-body.svg" alt="">
+      <img class="device-island" src="assets/img/dynamic-island.svg" alt="">
+    </div>
+  </div>
+
+  <div class="stage-bar" id="stageBar">
+    <button type="button" id="restartBtn">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2.5v3.2h3.2"/></svg>
+      Restart
+    </button>
+    <span class="hint">Drag or scroll to browse. Swipe from the left edge to go back.</span>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

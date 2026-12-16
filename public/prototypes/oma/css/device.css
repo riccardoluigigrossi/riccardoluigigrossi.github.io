@@ -1,0 +1,244 @@
+/* =========================================================
+   iPad Pro 13" (M4) landscape mockup for the Oma prototype.
+   Proportions from the real device: 281.6 x 215.5 mm body,
+   4:3 display, ~8.7 mm uniform bezels, camera on the long edge.
+   Everything is derived from --sw (screen width in CSS px),
+   which is the largest size that fits the window.
+   ========================================================= */
+
+:root {
+  --ctl-h: 42px;           /* control bar height */
+  --gap: 22px;             /* device to controls */
+  --pad: 32px;             /* breathing room around everything */
+  --vh: 100vh;
+  --ink: #3e3e3e;
+  --blue: #0066a1;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }
+
+:root {
+  --sw: min(
+    calc((100vw - 2 * var(--pad)) / 1.0658),
+    calc((var(--vh) - 2 * var(--pad) - var(--ctl-h) - var(--gap)) / 0.8158),
+    1600px
+  );
+  --sh: calc(var(--sw) * 0.75);
+  --bz: calc(var(--sw) * 0.0329);              /* bezel */
+  --edge: max(2px, calc(var(--sw) * 0.0024));  /* aluminium rim */
+  --rs: calc(var(--sw) * 0.019);               /* display corner radius */
+  --ro: calc(var(--rs) + var(--bz));           /* body corner radius (concentric) */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  min-height: var(--vh);
+  overflow: hidden;
+  font-family: 'Open Sans', system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 760px at 50% 38%, #fbfdfe 0%, rgba(251, 253, 254, 0) 70%),
+    linear-gradient(180deg, #eef3f6 0%, #e2e9ee 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  height: var(--vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--pad);
+}
+
+/* ---------- device ---------- */
+.ipad {
+  position: relative;
+  flex: none;
+  width: calc(var(--sw) + 2 * var(--bz));
+  height: calc(var(--sh) + 2 * var(--bz));
+  animation: ipad-in 1100ms var(--ease-out) both;
+}
+@keyframes ipad-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.975); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* soft floor shadow */
+.ipad::before {
+  content: '';
+  position: absolute;
+  left: 6%; right: 6%; bottom: -5%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 40, 55, 0.28), rgba(20, 40, 55, 0));
+  filter: blur(calc(var(--sw) * 0.012));
+  z-index: -1;
+}
+
+/* aluminium body + rim */
+.ipad__body {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ro);
+  background:
+    linear-gradient(145deg, #6b6d72 0%, #2c2d30 22%, #1c1c1e 50%, #2a2b2e 78%, #5d5f64 100%);
+  box-shadow:
+    0 calc(var(--sw) * 0.03) calc(var(--sw) * 0.06) calc(var(--sw) * -0.02) rgba(10, 30, 45, 0.38),
+    0 calc(var(--sw) * 0.01) calc(var(--sw) * 0.02) rgba(10, 30, 45, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+}
+
+/* black glass */
+.ipad__glass {
+  position: absolute;
+  inset: var(--edge);
+  border-radius: calc(var(--ro) - var(--edge));
+  background: #060607;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+/* faint glare on the bezel (the screen sits above it) */
+.ipad__glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 28%, rgba(255, 255, 255, 0) 45%);
+  pointer-events: none;
+}
+
+/* front camera on the landscape edge */
+.ipad__camera {
+  position: absolute;
+  top: calc((var(--bz) - var(--edge)) / 2);
+  left: 50%;
+  width: calc(var(--sw) * 0.0055);
+  height: calc(var(--sw) * 0.0055);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b3c52 0%, #0d1218 45%, #020203 70%);
+  box-shadow: 0 0 0 calc(var(--sw) * 0.0012) #111316;
+  z-index: 2;
+}
+
+/* side buttons (purely decorative) */
+.ipad__btn {
+  position: absolute;
+  background: linear-gradient(180deg, #4b4d52, #222326);
+  border-radius: 2px;
+}
+.ipad__btn--top  { top: calc(var(--sw) * -0.0026); right: calc(var(--sw) * 0.055); width: calc(var(--sw) * 0.042); height: calc(var(--sw) * 0.0034); }
+.ipad__btn--vol1 { right: calc(var(--sw) * -0.0026); top: calc(var(--sw) * 0.055); width: calc(var(--sw) * 0.0034); height: calc(var(--sw) * 0.034); }
+.ipad__btn--vol2 { right: calc(var(--sw) * -0.0026); top: calc(var(--sw) * 0.097); width: calc(var(--sw) * 0.0034); height: calc(var(--sw) * 0.034); }
+
+/* display */
+.ipad__screen {
+  position: absolute;
+  inset: calc(var(--bz) - var(--edge));
+  border-radius: var(--rs);
+  overflow: hidden;
+  background: #ffffff;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.ipad__frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+/* home indicator, landscape */
+.ipad__home {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sh) * 0.008);
+  width: calc(var(--sw) * 0.13);
+  height: max(3px, calc(var(--sw) * 0.0035));
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.82);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.85;
+}
+
+/* ---------- controls under the device ---------- */
+.controls {
+  flex: none;
+  height: var(--ctl-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: ctl-in 700ms var(--ease-out) 500ms both;
+}
+@keyframes ctl-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.ctl {
+  position: relative;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 6px 18px rgba(0, 40, 70, 0.08), 0 0 0 1px rgba(0, 40, 70, 0.07);
+  color: var(--blue);
+  font: 600 14px/1 'Open Sans', system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms var(--ease-out);
+}
+.ctl:hover { background: #ffffff; box-shadow: 0 8px 22px rgba(0, 40, 70, 0.12), 0 0 0 1px rgba(0, 40, 70, 0.1); }
+.ctl:active { transform: scale(0.97); }
+.ctl svg { width: 16px; height: 16px; flex: none; }
+.ctl:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.ctl--select { padding: 0 38px 0 16px; }
+.ctl--select .lbl { color: #7c8f9b; font-weight: 600; }
+.ctl--select select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  max-width: 230px;
+  cursor: pointer;
+  outline: 0;
+  padding: 0;
+}
+.ctl--select select::-ms-expand { display: none; }
+.ctl--select .chev { position: absolute; right: 14px; top: 12px; pointer-events: none; }
+
+.hint {
+  display: none;
+  font-size: 13px;
+  color: #6b7d88;
+}
+
+/* compact windows: smaller chrome so the device stays as big as possible */
+@media (max-width: 760px), (max-height: 560px) {
+  :root { --pad: 14px; --gap: 12px; --ctl-h: 36px; }
+  .ctl { height: 34px; padding: 0 12px; font-size: 13px; }
+  .ctl--select { padding-right: 32px; }
+  .ctl--select .lbl { display: none; }
+  .ctl--select select { max-width: 150px; }
+  .ctl--select .chev { top: 9px; right: 10px; }
+  .ctl .txt-full { display: none; }
+}
+@media (max-width: 560px) {
+  .hint { display: block; }
+  .ctl--restart .txt { display: none; }
+}

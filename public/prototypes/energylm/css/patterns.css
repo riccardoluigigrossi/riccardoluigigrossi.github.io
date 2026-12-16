@@ -1,0 +1,412 @@
+/* =========================================================
+   EnergyLM prototype - PATTERNS section (prefix pt-)
+   Values follow Figma frames 17:412, 147:2254, 147:3505,
+   21:4184 (G), 21:4526 (V), 21:7393 (P).
+   ========================================================= */
+
+/* ---------- shared type ---------- */
+.pt-view .pt-cap {
+  font-weight: 500; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================================
+   Root: Patterns (month / year / all time)
+   ========================================================= */
+/* Figma scroll content is 2201px tall: 180.87px below the note button */
+.pt-root .view-scroll { padding-bottom: 180.87px; }
+
+.pt-root .pt-head {
+  height: calc(160.569px + var(--top-inset));
+  padding: calc(47.99px + var(--top-inset)) 24px 0;
+  background: #fff;
+  border-bottom: 0.613px solid #f5f5f5;
+}
+.pt-root .pt-h1 {
+  font-weight: 600; font-size: 30px; line-height: 36px;
+  letter-spacing: 0.3955px; color: #171717;
+  white-space: nowrap;
+}
+
+/* Period Selection (component 196:3759) with a sliding black pill */
+.pt-root .pt-seg {
+  position: relative;
+  display: flex; gap: 7.997px;
+  height: 35.984px;
+  margin-top: 15.996px;
+}
+.pt-root .pt-seg-btn {
+  position: relative; /* z-index auto: the label can sit above the pill */
+  flex: none;
+  height: 35.984px;
+  border-radius: 14px;
+  background: #f5f5f5;
+  color: #525252;
+  font-weight: 500; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px;
+  text-align: center; white-space: nowrap;
+  transition: color 300ms var(--ease-out), background-color 160ms ease;
+}
+.pt-root .pt-seg-btn > span { position: relative; z-index: 2; }
+.pt-root .pt-seg-btn.is-on { color: #fff; }
+.pt-root .pt-seg-btn:not(.is-on):active { background: #ebebeb; }
+.pt-root .pt-seg-pill {
+  position: absolute; z-index: 1; left: 0; top: 0;
+  height: 35.984px; width: 105.913px;
+  border-radius: 14px;
+  background: #171717;
+  transition: transform 300ms var(--ease-out), width 300ms var(--ease-out);
+  will-change: transform, width;
+  pointer-events: none;
+}
+
+/* Crossfade layers for copy that changes with the period */
+.pt-root .pt-x { display: grid; }
+/* outgoing copy fades out quickly, incoming copy fades in and settles 4px upward */
+.pt-root .pt-x > .pt-x-l {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+  pointer-events: none;
+}
+.pt-root .pt-x > .pt-x-l.is-on {
+  opacity: 1;
+  transform: none;
+  transition: opacity 250ms var(--ease-out) 70ms, transform 320ms var(--ease-out) 70ms;
+  pointer-events: auto;
+}
+.pt-root.pt-no-anim .pt-x > .pt-x-l,
+.pt-root.pt-no-anim .pt-seg-btn { transition: none !important; }
+
+.pt-root .pt-body {
+  display: flex; flex-direction: column;
+  padding: 23.996px 23.996px 0;
+}
+
+/* OVERVIEW card (Patterns Overview instances 196:3899 / 3938 / 3975) */
+.pt-root .pt-ov {
+  height: 402.403px;
+  padding: 31.99px 31.99px 0;
+  border-radius: 32px;
+  background: #c6d2ff;
+}
+.pt-root .pt-ov-title {
+  margin-top: 11.99px;
+  height: 112.491px;
+  font-weight: 600; font-size: 30px; line-height: 37.5px;
+  letter-spacing: 0.3955px; color: #000;
+}
+.pt-root .pt-ov-title > span { width: 281px; position: relative; top: 0.46px; }
+.pt-root .pt-ov-text {
+  margin-top: 12px;
+  height: 77.991px;
+  font-weight: 400; font-size: 16px; line-height: 26px;
+  letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.7);
+}
+.pt-root .pt-ov-text > span { width: 288px; position: relative; top: -1.03px; }
+.pt-root .pt-ov-stats {
+  display: flex; gap: 11.995px;
+  margin-top: 28.98px;
+}
+.pt-root .pt-tile {
+  height: 83.956px;
+  padding: 15.99px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.pt-root .pt-tile-lbl {
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.pt-root .pt-tile-val {
+  margin-top: 3.99px;
+  font-weight: 600; font-size: 24px; line-height: 32px;
+  letter-spacing: 0.0703px; color: #000; white-space: nowrap;
+}
+
+/* Calendar card */
+.pt-root .pt-cal {
+  margin-top: 23.99px;
+  padding: 24px;
+  border: 0.613px solid #e5e5e5;
+  border-radius: 24px;
+  background: #fff;
+}
+.pt-root .pt-cal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 35.984px;
+}
+.pt-root .pt-cal-title {
+  font-weight: 600; font-size: 18px; line-height: 28px;
+  letter-spacing: -0.4395px; color: #171717;
+}
+.pt-root .pt-cal-btn {
+  width: 35.984px; height: 35.984px; border-radius: 14px;
+  display: grid; place-items: center;
+  transition: background-color 160ms ease;
+}
+.pt-root .pt-cal-btn:active { background: #f5f5f5; }
+.pt-root .pt-cal-btn img { width: 19.993px; height: 19.993px; }
+.pt-root .pt-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 35.462px);
+  grid-template-rows: 31.982px;
+  grid-auto-rows: 35.462px;
+  column-gap: 7.998px;
+  row-gap: 7.995px;
+  margin-top: 15.99px;
+}
+.pt-root .pt-dow,
+.pt-root .pt-day {
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500; font-size: 12px; line-height: 16px;
+}
+.pt-root .pt-dow { color: #a1a1a1; }
+.pt-root .pt-day { border-radius: 14px; color: rgba(0, 0, 0, 0.7); }
+.pt-root .pt-day--g { background: #a4f4cf; }
+.pt-root .pt-day--y { background: #fee685; }
+.pt-root .pt-day--p { background: #ffccd3; }
+.pt-root .pt-legend {
+  display: flex; gap: 15.99px;
+  margin-top: 15.99px;
+  height: 15.991px;
+}
+.pt-root .pt-leg {
+  display: flex; align-items: center; gap: 7.995px;
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: #525252; white-space: nowrap;
+}
+.pt-root .pt-leg i { display: block; width: 11.998px; height: 11.998px; border-radius: 4px; }
+
+/* Recent patterns */
+.pt-root .pt-recent { margin-top: 23.996px; }
+.pt-root .pt-recent-h {
+  font-weight: 600; font-size: 18px; line-height: 28px;
+  letter-spacing: -0.4395px; color: #171717;
+}
+.pt-root .pt-cards {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-top: 15.99px;
+}
+.pt-root .pt-card {
+  display: flex; flex-direction: column; gap: 15.99px;
+  width: 345.439px;
+  padding: 23.996px;
+  border-radius: 24px;
+  cursor: pointer;
+}
+.pt-root .pt-card-top { position: relative; }
+.pt-root .pt-card-text { width: 261.464px; }
+.pt-root .pt-card-title {
+  position: relative; top: -1.4px;
+  margin-top: 7.995px;
+  font-weight: 600; font-size: 20px; line-height: 25px;
+  letter-spacing: -0.4492px; color: #000;
+}
+.pt-root .pt-card-body {
+  margin-top: 7.995px;
+  font-weight: 400; font-size: 14px; line-height: 22.75px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.7);
+}
+.pt-root .pt-card-ico {
+  position: absolute; right: 0; top: 3.993px;
+  width: 19.993px; height: 19.993px;
+}
+.pt-root .pt-card-stats {
+  display: grid; grid-template-columns: repeat(3, 93.819px); column-gap: 7.995px;
+  height: 56.581px;
+  padding-top: 15.99px;
+  border-top: 0.613px solid rgba(0, 0, 0, 0.1);
+}
+.pt-root .pt-card-stat {
+  display: flex; flex-direction: column; align-items: center; gap: 3.99px;
+  white-space: nowrap; text-align: center;
+}
+.pt-root .pt-card-stat span {
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.pt-root .pt-card-stat b {
+  font-weight: 600; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: #000;
+}
+
+/* Add a note */
+.pt-root .pt-note {
+  display: flex; align-items: center; justify-content: center; gap: 7.997px;
+  height: 75.664px;
+  margin-top: 23.99px;
+  border: 1.838px solid #d4d4d4;
+  border-radius: 24px;
+  background: #fff;
+  font-weight: 500; font-size: 16px; line-height: 24px;
+  letter-spacing: -0.3125px; color: #737373;
+  white-space: nowrap;
+}
+.pt-root .pt-note img { width: 19.993px; height: 19.993px; }
+
+/* =========================================================
+   Details: Patterns - G / V / P
+   ========================================================= */
+.pt-detail--g { --pt-sat: #00d492; }
+.pt-detail--v { --pt-sat: #a684ff; }
+.pt-detail--p { --pt-sat: #ed6aff; }
+
+/* Figma frame bottoms: G 1739, V 1736, P 1666 */
+.pt-detail .view-scroll { padding-bottom: 154.57px; }
+.pt-detail--v .view-scroll { padding-bottom: 154.31px; }
+.pt-detail--p .view-scroll { padding-bottom: 150.52px; }
+
+.pt-detail .pt-d-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  height: calc(83.974px + var(--top-inset));
+  padding: calc(47.99px + var(--top-inset)) 23.996px 0;
+}
+.pt-detail .pt-d-acts { display: flex; gap: 7.994px; }
+.pt-detail .pt-rbtn {
+  position: relative;
+  width: 35.986px; height: 35.986px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1);
+  display: grid; place-items: center;
+}
+.pt-detail .pt-rbtn img { width: 19.993px; height: 19.993px; }
+
+/* Bookmark (component Save 131:2122: Default -> Variant2) */
+.pt-detail .pt-save { transition: background-color 300ms var(--ease-out); }
+.pt-detail .pt-save img {
+  grid-area: 1 / 1;
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.pt-detail .pt-save .pt-save-on { opacity: 0; transform: scale(0.6); }
+.pt-detail .pt-save.is-saved { background: #000; }
+.pt-detail .pt-save.is-saved .pt-save-off { opacity: 0; transform: scale(0.6); }
+.pt-detail .pt-save.is-saved .pt-save-on { opacity: 1; transform: none; }
+
+.pt-detail .pt-d-main {
+  display: flex; flex-direction: column; gap: 32px;
+  padding: 15.996px 23.996px 0;
+}
+
+.pt-detail .pt-d-intro { padding-bottom: 3.99px; }
+.pt-detail .pt-d-title {
+  width: 345px;
+  margin-top: 11.997px;
+  font-weight: 600; font-size: 36px; line-height: 45px;
+  letter-spacing: 0.3691px; color: #000;
+}
+.pt-detail .pt-d-lead {
+  margin-top: 11.997px;
+  font-weight: 400; font-size: 18px; line-height: 29.25px;
+  letter-spacing: -0.4395px; color: rgba(0, 0, 0, 0.7);
+}
+
+.pt-detail .pt-d-card {
+  padding: 23.996px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.pt-detail .pt-d-card--sat { background: var(--pt-sat); }
+.pt-detail .pt-d-h3 {
+  font-weight: 500; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+/* Key numbers */
+.pt-detail .pt-keys {
+  display: grid; grid-template-columns: repeat(3, 88.486px); column-gap: 15.995px;
+  align-items: start;
+  margin-top: 15.99px;
+}
+.pt-detail .pt-key {
+  display: flex; flex-direction: column; align-items: center; gap: 3.99px;
+  text-align: center;
+}
+.pt-detail .pt-key b {
+  font-weight: 600; font-size: 24px; line-height: 32px;
+  letter-spacing: 0.0703px; color: #000;
+  white-space: nowrap;
+}
+.pt-detail .pt-key b.is-wrap { white-space: normal; }
+.pt-detail .pt-key span {
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+
+/* Weekly comparison */
+.pt-detail .pt-weeks {
+  display: flex; flex-direction: column; gap: 15.99px;
+  margin-top: 23.99px;
+}
+.pt-detail .pt-wk {
+  display: flex; align-items: center; gap: 15.988px;
+  height: 47.992px;
+}
+.pt-detail .pt-wk-lbl {
+  flex: none; width: 63.992px;
+  font-weight: 400; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.pt-detail .pt-wk-track {
+  position: relative; flex: none;
+  width: 217.465px; height: 47.992px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.pt-detail .pt-wk-fill {
+  position: absolute; left: 0; top: 0;
+  height: 47.992px;
+  border-radius: 999px;
+  background: var(--pt-sat);
+  overflow: hidden;
+}
+.pt-detail .pt-wk-fill span {
+  position: absolute; right: 15.99px; top: 14px;
+  font-weight: 500; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+/* What this tells us */
+.pt-detail .pt-d-insight {
+  width: 292px;
+  margin-top: 11.997px;
+  font-weight: 400; font-size: 16px; line-height: 26px;
+  letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.8);
+  position: relative; top: -0.94px;
+}
+
+/* Notes */
+.pt-detail .pt-d-notebox {
+  margin-top: 11.997px;
+  padding: 15.99px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.pt-detail .pt-d-date {
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.pt-detail .pt-d-quote {
+  width: 218px; /* Figma 216: Chrome sets the first line 1.6px wider */
+  margin-top: 3.99px;
+  font-weight: 400; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.7);
+}
+
+/* Buttons */
+.pt-detail .pt-d-btns { display: flex; flex-direction: column; gap: 12px; }
+.pt-detail .pt-d-btn {
+  display: flex; align-items: center; justify-content: center;
+  height: 55.977px;
+  border-radius: 16px;
+  font-weight: 500; font-size: 16px; line-height: 24px;
+  letter-spacing: -0.3125px;
+  white-space: nowrap;
+}
+.pt-detail .pt-d-btn--export { background: #000; color: #fff; }
+.pt-detail .pt-d-btn--soft { background: rgba(255, 255, 255, 0.5); color: rgba(0, 0, 0, 0.7); }

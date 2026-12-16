@@ -1,0 +1,170 @@
+/* =========================================================
+   9. Appointment options + 10. Processing
+   Figma: 9:2 (9. Appoinment Options), 9:91 (10. Processing)
+   Screen-local y = Figma frame y - 85 (header).
+   ========================================================= */
+
+/* The processing copy uses Poppins SemiBold Italic, which the shared font link
+   does not load (it only has upright Poppins). Loaded here so the italics are real. */
+
+/* ---------- shared card pieces (Div [sc-eDWCr]) ---------- */
+.book-card,
+.proc-card {
+  width: 1209px;
+  display: flow-root;            /* keep the title margin inside the card */
+  border-radius: 9.5px;
+  box-shadow: 0 8px 24px 0 #eeeeee;
+}
+.book-card__title {
+  margin: 22.75px 0 0 32px;
+  height: 85.5px;
+  font: 600 35px/85.5px var(--font-head);
+  color: #000000;
+  white-space: nowrap;
+}
+
+/* pill geometry from the Figma button: 182.29 x 48, label at x 43, chevron at x 146.28 */
+.book-pill,
+.proc-pill {
+  position: absolute;
+  left: 995px;
+  width: 182.29px;
+  padding: 0;
+  justify-content: flex-start;
+}
+.book-pill span,
+.proc-pill span { position: absolute; left: 43px; top: 14px; }
+.book-pill img,
+.proc-pill img { position: absolute; left: 146.28px; top: 12px; }
+
+/* =========================================================
+   9. Appointment options
+   ========================================================= */
+.booking-options { padding-top: 122.25px; }
+
+.options__title {
+  width: 1011px;
+  margin-left: 217px;
+  text-align: center;
+}
+
+.options__list {
+  margin: 154.25px 0 0 121px;
+  width: 1209px;
+  padding-bottom: 175px;          /* room below the last card for its time slot menu */
+}
+
+.book-card {
+  z-index: 1;
+  height: 362px;
+  transition: box-shadow 420ms var(--ease-out), filter 480ms var(--ease-out);
+}
+.book-card.is-raised { z-index: 5; }
+
+.book-card__info {
+  margin: var(--info-top) 0 0 var(--info-left);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font: 400 20px/24px var(--font-body);
+  color: #000000;
+  white-space: nowrap;
+}
+
+/* chosen card: a calm blue outline; the other options step back */
+.book-card.is-selected {
+  box-shadow: 0 0 0 1.5px rgba(0, 102, 161, 0.5), 0 10px 30px 0 rgba(0, 102, 161, 0.1);
+}
+.options__list.has-selection .book-card:not(.is-selected) { filter: opacity(0.5) saturate(0.6); }
+
+/* ---------- Book Now pill + time slot dropdown ---------- */
+.slot-picker {
+  position: absolute;
+  left: 995px;
+  top: var(--pill-top);
+  width: 182.29px;
+  height: 48px;
+}
+.slot-picker .book-pill { left: 0; top: 0; }
+.slot-picker.is-open .book-pill { background: var(--chip-hover); box-shadow: inset 0 0 0 1px #d3e3ea; }
+.slot-picker .book-pill img.pill__chev-down { transition: transform 360ms var(--ease-out); }
+.slot-picker.is-open .book-pill img.pill__chev-down,
+.slot-picker.is-open .book-pill:hover img.pill__chev-down { transform: rotate(180deg); }
+
+.slot-menu {
+  position: absolute;
+  z-index: 6;
+  top: 56px;
+  right: 0;
+  width: 292px;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 40, 70, 0.12), 0 4px 10px rgba(66, 71, 76, 0.06), 0 0 1px rgba(66, 71, 76, 0.32);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 320ms var(--ease-out), visibility 0s linear 320ms;
+}
+.slot-picker.is-open .slot-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 220ms ease, transform 420ms var(--ease-out), visibility 0s;
+}
+.slot-menu__head {
+  padding: 8px 12px 6px;
+  font: 600 13px/18px var(--font-body);
+  color: #6f8590;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 9.5px;
+  text-align: left;
+  font: 400 16px/20px var(--font-body);
+  color: var(--ink-body);
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms var(--ease-out);
+}
+.slot__time { font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.slot:hover, .slot:focus-visible { background: var(--chip); color: var(--blue); outline: none; }
+.slot:active { transform: scale(0.98); }
+.slot-picker.is-open .slot { animation: booking-slot-in 380ms var(--ease-out) both; animation-delay: calc(60ms + var(--i) * 45ms); }
+@keyframes booking-slot-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* =========================================================
+   10. Processing
+   ========================================================= */
+.booking-processing { padding-top: 177px; }
+
+.proc__intro {
+  width: 1011px;
+  margin-left: 215px;
+  text-align: center;
+}
+.proc__lede {
+  margin-top: 84.5px;
+  font: 600 20.19px/49px var(--font-head);
+  color: var(--ink);
+}
+.proc__lede em { font-style: italic; font-weight: 600; }
+
+.proc-card {
+  margin: 54px 0 0 137px;
+  height: 248px;
+}
+.proc-card__body {
+  margin: 5.97px 0 0 32px;
+  width: 1127px;
+  font: 400 20.188px/30.281px var(--font-body);
+  color: rgba(0, 0, 0, 0.75);
+  white-space: pre-wrap;
+}
+.proc-pill { top: 175px; }

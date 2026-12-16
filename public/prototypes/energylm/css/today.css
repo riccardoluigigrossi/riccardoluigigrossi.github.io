@@ -1,0 +1,377 @@
+/* =========================================================
+   EnergyLM prototype - TODAY section (prefix td-)
+   Values follow Figma frames 17:3, 17:2059, 17:1744, 17:2206.
+   ========================================================= */
+
+/* ---------- Shared type ---------- */
+.td-view .td-caps {
+  font-weight: 500; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* =========================================================
+   Root: Today (17:3, scroll content 1679px)
+   ========================================================= */
+.td-root .view-scroll { padding-bottom: 171.12px; }
+
+.td-root .td-head {
+  height: calc(148.571px + var(--top-inset));
+  background: #ffffff;
+  border-bottom: 0.613px solid #f5f5f5;
+  padding: calc(47.99px + var(--top-inset)) 24px 0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.td-root .td-title {
+  font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: 0.3955px;
+  color: #171717;
+}
+.td-root .td-date {
+  margin-top: 3.99px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #737373;
+}
+.td-root .td-ask {
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #171717; color: #ffffff;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  text-align: center; white-space: nowrap;
+}
+
+.td-root .td-col {
+  padding: 24px 24px 0;
+  display: flex; flex-direction: column;
+}
+
+/* Current Status card */
+.td-root .td-status {
+  height: 316.934px;
+  padding: 31.99px;
+  border-radius: 32px;
+  background: #fee685;
+  display: flex; flex-direction: column; align-items: flex-start;
+}
+.td-root .td-status-title {
+  margin-top: 11.99px;
+  width: 281px;
+  font-weight: 600; font-size: 30px; line-height: 37.5px; letter-spacing: 0.3955px;
+  color: #000000;
+}
+.td-root .td-status-body {
+  margin-top: 11.99px;
+  width: 280px;
+  font-size: 16px; line-height: 26px; letter-spacing: -0.3125px;
+  color: rgba(0, 0, 0, 0.7);
+  position: relative; top: -0.94px; /* Figma text offset */
+}
+.td-root .td-more {
+  margin-top: 15.99px;
+  width: 132.101px; height: 43.989px;
+  border-radius: 999px;
+  background: #ffb900; color: rgba(0, 0, 0, 0.9);
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  text-align: center; white-space: nowrap;
+}
+
+/* Stat tiles (Figma strokes sit inside: 21px from the outer edge) */
+.td-root .td-stats {
+  margin-top: 24px;
+  display: flex; gap: 12px;
+}
+.td-root .td-stat {
+  width: 166.716px; height: 113.973px;
+  padding: 20.387px;
+  background: #ffffff;
+  border: 0.613px solid #e5e5e5;
+  border-radius: 24px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.td-root .td-stat-k {
+  font-size: 12px; line-height: 16px;
+  color: #737373; white-space: nowrap;
+}
+.td-root .td-stat-v {
+  font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: 0.0703px;
+  color: #171717; white-space: nowrap;
+}
+
+/* Recent observations */
+.td-root .td-sec-head {
+  margin-top: 24px;
+  height: 28px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.td-root .td-sec-title {
+  font-weight: 600; font-size: 18px; line-height: 28px; letter-spacing: -0.4395px;
+  color: #171717; white-space: nowrap;
+}
+.td-root .td-seeall {
+  margin-top: 4px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #737373; white-space: nowrap;
+  transition: opacity 180ms ease;
+}
+
+.td-root .td-obs-list {
+  margin-top: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.td-root .td-obs {
+  display: block;
+  height: 230.191px;
+  padding: 24px 24px 0;
+  border-radius: 24px;
+  cursor: pointer;
+  outline: none;
+}
+.td-root .td-obs--yellow { background: #fee685; }
+.td-root .td-obs--pink { background: #ffccd3; }
+.td-root .td-obs--blue { background: #b8e6fe; }
+.td-root .td-obs-title {
+  margin-top: 7.99px;
+  width: 259px;
+  font-weight: 600; font-size: 20px; line-height: 25px; letter-spacing: -0.4492px;
+  color: #000000;
+}
+.td-root .td-obs-body {
+  margin-top: 8px;
+  width: 274px;
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px;
+  color: rgba(0, 0, 0, 0.7);
+  position: relative; top: 1.06px; /* Figma text offset */
+}
+.td-root .td-obs-more {
+  margin-top: 8px;
+  height: 19.993px;
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.td-root .td-obs-more img {
+  width: 15.991px; height: 15.991px;
+  transition: transform 220ms var(--ease-out);
+}
+.td-root .td-obs:active .td-obs-more img { transform: translateX(2px); }
+
+/* Add a note (stroke inside, 1.838px) */
+.td-root .td-note {
+  margin-top: 22.16px;
+  width: 100%; height: 75.664px;
+  border: 1.838px solid #d4d4d4;
+  border-radius: 24px;
+  background: #ffffff;
+  display: flex; align-items: center; justify-content: center; gap: 7.99px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  color: #737373; white-space: nowrap;
+}
+.td-root .td-note img { width: 19.993px; height: 19.993px; flex: none; }
+
+/* =========================================================
+   Observation details (Recent Observations - Y / R / B)
+   ========================================================= */
+.td-detail .view-scroll { padding-bottom: 0; }
+
+.td-detail .td-dtop {
+  padding: calc(47.99px + var(--top-inset)) 24px 0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+.td-detail .td-iconbtn {
+  position: relative;
+  width: 35.984px; height: 35.984px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1);
+  flex: none;
+}
+.td-detail .td-iconbtn img {
+  position: absolute; left: 8px; top: 8px;
+  width: 19.993px; height: 19.993px;
+}
+
+/* Save (Figma component 131:2122: Default / Variant2), SMART_ANIMATE 300ms */
+.td-detail .td-save {
+  transition: background-color 300ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.td-detail .td-save:active { transform: scale(0.92); }
+.td-detail .td-save img {
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.td-detail .td-save .on { opacity: 0; transform: scale(0.55); }
+.td-detail .td-save.is-saved { background: #000000; }
+.td-detail .td-save.is-saved .on { opacity: 1; transform: none; }
+.td-detail .td-save.is-saved .off { opacity: 0; transform: scale(0.55); }
+.td-detail .td-save.is-popping { animation: td-pop 380ms var(--ease-out); }
+@keyframes td-pop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.td-detail .td-dcol {
+  padding: 16px 24px 0;
+  display: flex; flex-direction: column; gap: 32px;
+}
+.td-detail .td-dtext {
+  padding-bottom: 3.99px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.td-detail .td-dh1 {
+  font-weight: 600; font-size: 36px; line-height: 45px; letter-spacing: 0.3691px;
+  color: #000000;
+}
+.td-detail .td-dlead {
+  font-size: 18px; line-height: 29.25px; letter-spacing: -0.4395px;
+  color: rgba(0, 0, 0, 0.7);
+  position: relative; top: 0.68px; /* Figma text offset */
+}
+
+/* Cards */
+.td-detail .td-card {
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.td-detail .td-card-h {
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.td-detail .td-means p {
+  margin-top: 12px;
+  font-size: 16px; line-height: 26px; letter-spacing: -0.3125px;
+  color: rgba(0, 0, 0, 0.8);
+  position: relative; top: -0.94px; /* Figma text offset */
+}
+.td-detail .td-means--yellow { background: #ffb900; }
+.td-detail .td-means--pink { background: #ff637e; }
+.td-detail .td-means--blue { background: #00bcff; }
+.td-detail .td-how p {
+  margin-top: 12px;
+  width: 297px;
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px;
+  color: rgba(0, 0, 0, 0.7);
+  position: relative; top: 1.4px; /* Figma text offset */
+}
+
+/* Buttons */
+.td-detail .td-dbtns {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.td-detail .td-btn {
+  width: 100%; height: 55.977px;
+  border-radius: 16px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  text-align: center; white-space: nowrap;
+}
+.td-detail .td-btn--dark { background: #000000; color: #ffffff; }
+.td-detail .td-btn--pale { background: rgba(255, 255, 255, 0.5); color: rgba(0, 0, 0, 0.7); }
+
+/* ---------- Charts ---------- */
+.td-detail .td-legend {
+  margin-top: 16px;
+  height: 16px;
+  display: flex; gap: 16px;
+}
+.td-detail .td-leg {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.td-detail .td-leg i {
+  width: 11.998px; height: 11.998px;
+  border-radius: 999px;
+  flex: none;
+}
+.td-detail .td-chart-sub {
+  margin-top: 16px;
+  font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.td-detail .td-plot {
+  position: relative;
+  margin-top: 16px;
+  height: 191.995px;
+}
+.td-detail .td-xlab,
+.td-detail .td-xval {
+  position: absolute;
+  font-size: 10px; line-height: 15px; letter-spacing: 0.1172px;
+  text-align: center; white-space: nowrap;
+}
+.td-detail .td-xlab { color: rgba(0, 0, 0, 0.4); }
+.td-detail .td-xval {
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.6);
+  animation: fade-in 420ms ease both;
+  animation-delay: calc(var(--i, 0) * 40ms + 820ms);
+}
+
+/* Bars start growing as the zoom-in settles */
+.td-detail .grow-y { animation-delay: calc(var(--i, 0) * 40ms + 360ms); }
+.td-detail .grow-x { animation-delay: calc(var(--i, 0) * 45ms + 360ms); }
+
+/* Stacked hour bars: one clipped pill that grows from the baseline */
+.td-detail .td-stack {
+  position: absolute;
+  width: 10px;
+  border-radius: 37px;
+  overflow: hidden;
+}
+.td-detail .td-seg {
+  position: absolute; left: 0;
+  width: 10px;
+  border-radius: 37px;
+}
+.td-detail .td-seg--other { background: #fe9a00; }
+.td-detail .td-seg--devices { background: #2b7fff; }
+.td-detail .td-seg--heating { background: #ff637e; }
+
+/* Single series bars */
+.td-detail .td-vbar {
+  position: absolute;
+  width: 10px;
+  border-radius: 37px;
+  background: #00bcff;
+}
+
+/* Horizontal day bars */
+.td-detail .td-hrows {
+  margin-top: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.td-detail .td-hrow {
+  height: 31.991px;
+  display: flex; align-items: center; gap: 12px;
+}
+.td-detail .td-hlab {
+  width: 31.991px;
+  flex: none;
+  font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.6); white-space: nowrap;
+}
+.td-detail .td-hpct {
+  animation: fade-in 420ms ease both;
+  animation-delay: calc(var(--i, 0) * 45ms + 820ms);
+}
+.td-detail .td-track {
+  position: relative;
+  width: 209.47px; height: 31.991px;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.td-detail .td-hfill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.td-detail .td-hother {
+  position: absolute; top: 0; bottom: 0;
+  border-radius: 0 999px 999px 0;
+  background: #ffccd3;
+}
+.td-detail .td-hheat {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 999px;
+  background: #ff2056;
+}

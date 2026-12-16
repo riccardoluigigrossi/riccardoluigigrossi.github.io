@@ -1,0 +1,360 @@
+/* =========================================================
+   EnergyLM prototype - base: tokens, device, shell, motion
+   Sizes follow the Figma frames (393 x 852, iPhone 15/16 Pro).
+   ========================================================= */
+
+:root {
+  /* Neutrals (Figma) */
+  --ink: #171717;
+  --ink-2: #737373;
+  --ink-3: #a1a1a1;
+  --line: #e5e5e5;
+  --line-2: #f5f5f5;
+  --line-3: #d4d4d4;
+  --bg: #fafafa;
+  --white: #ffffff;
+  --black: #000000;
+
+  /* Alpha text used on coloured cards */
+  --a50: rgba(0, 0, 0, 0.5);
+  --a60: rgba(0, 0, 0, 0.6);
+  --a70: rgba(0, 0, 0, 0.7);
+  --a90: rgba(0, 0, 0, 0.9);
+
+  /* Pastels seen across the file (sections may add more) */
+  --yellow-l: #fee685;
+  --amber: #ffb900;
+  --red-l: #ffccd3;
+  --azul-l: #b8e6fe;
+
+  /* Screen geometry */
+  /* Extra breathing room between the Dynamic Island and the first line of every screen
+     (Figma puts titles at y 48, right under the island). Every section adds it to its top offset. */
+  --top-inset: 12px;
+  --screen-w: 393px;
+  --screen-h: 852px;
+  --tabbar-h: 90.573px;
+  --screen-radius: 55px;
+
+  /* Motion */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);     /* iOS sheet / push feel */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);      /* expo-ish out */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-push: 520ms;
+  --dur-sheet: 560ms;
+  --dur-expand: 600ms;
+  --dur-fast: 200ms;
+
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11" 0;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: #ececee;
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: inherit; }
+img, svg { display: block; }
+input, textarea { font: inherit; color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+/* ---------- Stage + device frame (desktop) ----------
+   iPhone 16, Black. Screen 393 x 852 pt, display corner radius 55 pt.
+   Body 427 x 886: 17 pt per side = 4.5 pt aluminium band + 12.5 pt black glass border
+   (proportions measured on the designer's Figma prototype recording). */
+.stage {
+  position: fixed; inset: 0;
+  background: #000;
+}
+.device {
+  --bezel: 17px;
+  --band: 4.5px;
+  --body-radius: calc(var(--screen-radius) + var(--bezel));
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--screen-w) + 2 * var(--bezel));
+  height: calc(var(--screen-h) + 2 * var(--bezel));
+  padding: var(--bezel);
+  border-radius: var(--body-radius);
+  background: #000;               /* front glass, black border */
+  transform-origin: center center;
+}
+/* Aluminium band: a ring, shaded across its width so it reads as a rounded edge */
+.device::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border-radius: inherit;
+  padding: var(--band);
+  background:
+    linear-gradient(90deg,
+      #6c6d71 0, #3b3c40 1.1px, #232427 2.6px, #2c2d31 var(--band), transparent var(--band),
+      transparent calc(100% - var(--band)), #2c2d31 calc(100% - var(--band)), #232427 calc(100% - 2.6px), #3b3c40 calc(100% - 1.1px), #6c6d71 100%),
+    linear-gradient(180deg,
+      #727377 0, #3d3e42 1.1px, #242528 2.6px, #2d2e32 var(--band), transparent var(--band),
+      transparent calc(100% - var(--band)), #2d2e32 calc(100% - var(--band)), #242528 calc(100% - 2.6px), #3d3e42 calc(100% - 1.1px), #66676b 100%),
+    #26272a;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Outer catch-light on the rim */
+.device::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.6px rgba(255, 255, 255, 0.32);
+}
+/* Seam where the glass meets the band, plus a faint sheen on the glass edge */
+.device-seam {
+  position: absolute; z-index: 2; pointer-events: none;
+  inset: var(--band);
+  border-radius: calc(var(--body-radius) - var(--band));
+  box-shadow: 0 0 0 0.75px rgba(0, 0, 0, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+}
+/* Antenna lines on the band */
+.antenna { position: absolute; z-index: 3; width: var(--band); height: 3px; background: #45464a; pointer-events: none; }
+.antenna.l { left: 0; } .antenna.r { right: 0; }
+.antenna.t { top: 92px; } .antenna.b { bottom: 92px; }
+/* Hardware buttons (protrude ~2.5 pt from the band) */
+.hw {
+  position: absolute; z-index: 0; width: 4px; border-radius: 2px;
+  pointer-events: none;
+}
+.hw.l { left: -2.6px; background: linear-gradient(90deg, #5d5e62 0, #3a3b3f 35%, #222326 70%, #2b2c30 100%); }
+.hw.r { right: -2.6px; background: linear-gradient(270deg, #5d5e62 0, #3a3b3f 35%, #222326 70%, #2b2c30 100%); }
+.hw-action   { top: 178px; height: 34px; }
+.hw-vol-up   { top: 247px; height: 63px; }
+.hw-vol-down { top: 327px; height: 63px; }
+.hw-side     { top: 275px; height: 100px; }
+.screen {
+  position: relative;
+  width: var(--screen-w);
+  height: var(--screen-h);
+  border-radius: var(--screen-radius);
+  overflow: hidden;
+  background: var(--bg);
+  isolation: isolate;
+  /* Safari: keep overflow clip with radius during transforms */
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  contain: layout paint;
+}
+
+/* Phone-sized browser windows: drop the frame, go full-bleed. */
+@media (max-width: 500px) {
+  .stage { background: var(--bg); place-items: stretch; }
+  .device { position: relative; left: auto; top: auto; width: 100%; height: 100%; padding: 0; border-radius: 0; box-shadow: none; background: none; transform: none !important; }
+  .device::before, .device::after, .device-seam, .antenna, .hw { display: none; }
+  .screen { width: 100%; height: 100%; border-radius: 0; -webkit-mask-image: none; }
+  :root { --screen-w: 100vw; --screen-h: 100dvh; }
+}
+/* Real touch phones already show a status bar + home indicator. */
+@media (max-width: 500px) and (hover: none) and (pointer: coarse) {
+  .statusbar, .island, .home-indicator { display: none; }
+}
+
+/* ---------- Status bar, island, home indicator ---------- */
+.statusbar {
+  position: absolute; z-index: 90; left: 0; right: 0; top: 0; height: 47px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 3px 30px 0 46px;
+  pointer-events: none;
+  color: #000;
+}
+.sb-time { font: 600 16px/1 -apple-system, "SF Pro Text", "Inter", sans-serif; letter-spacing: -0.2px; }
+.sb-right { display: flex; align-items: center; gap: 6px; }
+.sb-right svg { fill: currentColor; }
+.island {
+  position: absolute; z-index: 300; top: 11px; left: 50%;
+  width: 126px; height: 37.33px; margin-left: -63px;   /* iPhone 16: 126 x 37.33 pt, 11 pt from the top */
+  border-radius: 18.67px; background: #000;
+  pointer-events: none;
+}
+/* front camera, seen through the island like on the device */
+.island-lens {
+  position: absolute; top: 50%; right: 13.5px;
+  width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #343c5e 0%, #1a1f35 24%, #0b0d17 54%, #050506 80%, #0a0a0d 100%);
+  box-shadow: 0 0 0 1px #0a0a0c, 0 0 0 1.6px rgba(255, 255, 255, 0.025);
+}
+.island-lens::after {
+  content: ""; position: absolute; left: 3.2px; top: 3px; width: 2.4px; height: 1.6px; border-radius: 50%;
+  background: rgba(150, 165, 230, 0.22); filter: blur(0.3px);
+}
+.home-indicator {
+  position: absolute; z-index: 200; bottom: 8px; left: 50%;
+  width: 134px; height: 5px; margin-left: -67px;
+  border-radius: 3px; background: #000;
+  pointer-events: none;
+  transition: background-color .3s ease;
+}
+
+/* ---------- Tabs, stacks, views ---------- */
+.tabs { position: absolute; inset: 0; z-index: 1; }
+.tab-stack {
+  position: absolute; inset: 0;
+  visibility: hidden; opacity: 0;
+  pointer-events: none;
+}
+.tab-stack.is-active { visibility: visible; opacity: 1; pointer-events: auto; }
+.tab-stack.is-leaving { visibility: visible; opacity: 1; pointer-events: none; }
+
+.view {
+  position: absolute; inset: 0;
+  background: var(--view-bg, var(--bg));
+  overflow: hidden;
+  will-change: transform;
+}
+.view-scroll {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: calc(var(--tabbar-h) + 24px);
+}
+.view-scroll::-webkit-scrollbar { display: none; }
+.view.no-tabbar .view-scroll { padding-bottom: 40px; }
+
+/* Dim layer used during push transitions */
+.view-dim {
+  position: absolute; inset: 0; z-index: 50;
+  background: #000; opacity: 0; pointer-events: none;
+}
+
+/* Push (iOS navigation controller) */
+.view.is-pushed { box-shadow: -10px 0 30px rgba(0,0,0,0.08); }
+
+/* ---------- Tab bar (Figma Navigation) ---------- */
+.tabbar {
+  position: absolute; z-index: 60; left: 0; right: 0; bottom: 0;
+  height: var(--tabbar-h);
+  background: var(--white);
+  border-top: 0.613px solid var(--line);
+  transition: transform 420ms var(--ease-ios);
+}
+.tabbar.is-hidden { transform: translateY(110%); }
+.tabbar-row {
+  position: absolute; left: 8px; top: 8px;
+  display: flex; align-items: center; gap: 7px; padding: 0 3px;
+}
+.tab-btn {
+  position: relative; z-index: 1;
+  height: 57.969px; border-radius: 16px;
+  display: block; flex: none;
+}
+.tab-btn:active .tab-ico { transform: scale(0.9); }
+.tab-ico {
+  position: absolute; top: 8px; left: 50%; width: 21.995px; height: 21.995px; margin-left: -10.9975px;
+  transition: transform 160ms ease;
+}
+.tab-ico img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 260ms ease; }
+.tab-ico .on { opacity: 0; }
+.tab-btn.is-active .tab-ico .on { opacity: 1; }
+.tab-btn.is-active .tab-ico .off { opacity: 0; }
+.tab-lbl {
+  position: absolute; top: 33.98px; left: 0; right: 0; text-align: center;
+  font-weight: 500; font-size: 12px; line-height: 16px; color: var(--ink-3);
+  white-space: nowrap; padding-top: 0.61px;
+  transition: color 260ms ease;
+}
+.tab-btn.is-active .tab-lbl { color: var(--white); }
+.tab-pill {
+  position: absolute; z-index: 0; top: 0; left: 0;
+  height: 57.969px; border-radius: 16px; background: var(--ink);
+  transition: transform 460ms var(--ease-ios), width 460ms var(--ease-ios);
+  will-change: transform, width;
+}
+.tab-pill.no-anim { transition: none; }
+
+/* ---------- Overlays: sheets + modals ---------- */
+.overlay-layer { position: absolute; inset: 0; z-index: 100; pointer-events: none; }
+.overlay { position: absolute; inset: 0; pointer-events: auto; }
+.overlay-backdrop {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.25); /* Figma overlay backdrop */
+  opacity: 0; transition: opacity var(--dur-sheet) var(--ease-ios);
+}
+.overlay.is-open .overlay-backdrop { opacity: 1; }
+
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: calc(100% - 56px);
+  background: var(--white);
+  border-radius: 24px 24px 0 0;
+  transform: translateY(100%);
+  transition: transform var(--dur-sheet) var(--ease-ios);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  will-change: transform;
+}
+.overlay.is-open .sheet { transform: translateY(0); }
+.sheet.is-dragging { transition: none; }
+
+.modal {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -46%) scale(0.92);
+  opacity: 0;
+  transition: transform 460ms var(--ease-ios), opacity 260ms ease;
+  background: var(--white);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.overlay.is-open .modal { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+/* ---------- Toast ---------- */
+.toast-layer { position: absolute; inset: 0; z-index: 150; pointer-events: none; }
+.toast {
+  position: absolute; left: 50%; bottom: calc(var(--tabbar-h) + 16px);
+  transform: translate(-50%, 16px); opacity: 0;
+  background: var(--ink); color: #fff;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  transition: transform 420ms var(--ease-ios), opacity 260ms ease;
+}
+.toast.is-in { transform: translate(-50%, 0); opacity: 1; }
+
+/* ---------- Shared micro-interactions ---------- */
+.tappable { transition: transform 180ms var(--ease-out), filter 180ms ease, opacity 180ms ease; }
+.tappable:active { transform: scale(0.97); }
+.press:active { opacity: 0.6; }
+
+/* Bars that grow when a view appears. Set the final size inline
+   (width / height) and an index with style="--i:n" for stagger. */
+@keyframes grow-x { from { width: 0; } }
+@keyframes grow-y { from { height: 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.grow-x { animation: grow-x 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+.grow-y { animation: grow-y 800ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
+.fade-up { animation: fade-up 600ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms + 80ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- Dev: screen jump menu (press "?" or add #menu) ---------- */
+.devmenu {
+  position: fixed; z-index: 1000; right: 16px; top: 16px; width: 230px; max-height: calc(100vh - 32px); overflow: auto;
+  background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+  font-size: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  display: none;
+}
+.devmenu.is-open { display: block; }
+.devmenu h4 { font-size: 11px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; margin: 8px 4px 4px; font-weight: 600; }
+.devmenu button { display: block; width: 100%; padding: 6px 8px; border-radius: 8px; color: var(--ink); }
+.devmenu button:hover { background: var(--line-2); }
+.hint {
+  position: fixed; left: 20px; bottom: 18px; z-index: 5;
+  font-size: 12px; color: #6e6e73; letter-spacing: -0.1px;
+}
+.hint b { color: #aeaeb2; font-weight: 600; }
+@media (max-width: 500px) { .hint { display: none; } }

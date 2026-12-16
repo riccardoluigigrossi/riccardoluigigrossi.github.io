@@ -1,0 +1,302 @@
+/* =========================================================
+   Records group
+   11. Your Health (dashboard)  Figma 5:100
+   12. Your Visits              Figma 5:189
+   Screen-local y = Figma frame y - 85 (header).
+   ========================================================= */
+
+.rec-title { height: 85.5px; white-space: nowrap; }
+
+/* ---------- shared links ---------- */
+.text-link {
+  display: block;
+  width: fit-content;
+  height: 19px;
+  color: var(--blue);
+  font: 600 17px/19px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+.text-link:hover { color: var(--blue-hover); text-decoration-color: rgba(0, 102, 161, 0.45); }
+.text-link:active { transform: scale(0.98); }
+
+/* "View the ..." links: arrow sits at a fixed x (--ax) from the text start, as in Figma */
+.arrow-link {
+  position: relative;
+  display: block;
+  width: calc(var(--ax) + 35.5px);
+  height: 19px;
+  color: var(--blue);
+  font: 600 17px/19px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.arrow-link span { transition: color 200ms ease; }
+.arrow-link__arrow {
+  position: absolute;
+  left: var(--ax);
+  top: 2.636px;
+  width: 35.5px;
+  height: 14.7279px;
+  transition: transform 420ms var(--ease-out);
+}
+.arrow-link:hover span { color: var(--blue-hover); }
+.arrow-link:hover .arrow-link__arrow { transform: translateX(6px); }
+.arrow-link:active .arrow-link__arrow { transform: translateX(9px); transition-duration: 160ms; }
+
+/* ---------- chips used only here ---------- */
+.chip--expired { background: #ffdacd; color: #d94a1a; }
+.chip--followup { background: #fcdeff; color: #cd2fdb; }
+button.chip--followup:hover { background: #f7c9fb; }
+
+/* ---------- smooth-height accordion ---------- */
+.acc {
+  height: 0;
+  overflow: hidden;
+  transition: height 520ms var(--ease-in-out);
+}
+.acc__inner {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 260ms ease, transform 420ms var(--ease-out);
+}
+.acc.is-open .acc__inner { opacity: 1; transform: none; transition-delay: 120ms; }
+
+/* =========================================================
+   11. Your Health
+   ========================================================= */
+.health { padding-top: 107.25px; }
+.health__title { margin-left: 251px; }
+
+.health__grid {
+  margin-top: 135.375px;
+  padding-left: 127px;
+  display: grid;
+  grid-template-columns: 693px 536px;
+  row-gap: 55.125px;
+  align-items: start;
+}
+.health__cell h2 { height: 61.75px; white-space: nowrap; }
+.health__cell--diag h2 { margin-left: 3px; }
+.health__cell--rx h2 { margin-left: 2px; }
+.health__cell--meas h2 { margin-left: 9px; }
+.health__cell--reports h2 { margin-left: 2px; }
+
+.health__more { height: 19px; }
+.health__cell--diag .health__more { margin: 50px 0 0 9px; }
+.health__cell--rx .health__more { margin: 33px 0 0 26px; }
+
+/* Recent Diagnosis card */
+.diag-card {
+  margin-top: 32.125px;
+  width: 534px;
+  min-height: 464px;
+  padding: 30.44px 0 36px 24px;
+}
+.diag-card__head { width: 478px; display: flex; justify-content: space-between; align-items: flex-start; }
+.diag-card__head .chip { margin-top: -0.44px; }
+.diag-card__body {
+  margin-top: 24.935px;
+  width: 464px;
+  font: 400 20.188px/30.281px var(--font-body);
+  color: var(--ink-75);
+}
+.diag-card__issuer { display: flex; margin-top: 22.375px; }
+.diag-card__ask { margin-top: 25px; }
+
+/* Prescriptions + Medical Reports cards */
+.rx-stack { margin: 31.125px 0 0 2px; display: flex; flex-direction: column; gap: 25px; }
+.report-stack { margin-top: 41.125px; display: flex; flex-direction: column; gap: 43px; }
+.rx-card {
+  width: 534px;
+  min-height: 144px;
+  padding: 30.44px 0 32px 24px;
+}
+.rx-card .t-card-title { white-space: nowrap; }
+.rx-card__chips { margin-top: 17.56px; display: flex; gap: 13px; }
+.report-card__chips { display: grid; grid-template-columns: 186px auto; gap: 0; justify-items: start; }
+.rx-card .chip { justify-content: flex-start; }
+.rx-card__new { position: absolute; left: 460px; top: 14px; width: 61px; }
+
+/* Measurements: Blood Pressure */
+.bp-card {
+  margin: 41.125px 0 0 9px;
+  width: 534px;
+  min-height: 483px;
+  padding: 30.44px 0 41px 24px;
+}
+.bp-card__title { color: #eb4b62; white-space: nowrap; }
+.bp-card__value { position: relative; margin-top: 21.685px; height: 61.75px; }
+.bp-card__num { font: 600 47.5px/61.75px var(--font-head); color: var(--ink); white-space: nowrap; }
+.bp-card__unit {
+  position: absolute;
+  left: 166px;
+  top: 25.235px;
+  font: 400 20.188px/30.281px var(--font-body);
+  color: var(--ink-75);
+}
+
+/* chart: coordinates are card coordinates (the chart spans the full card width) */
+.bp-chart {
+  position: relative;
+  margin-left: -24px;
+  width: 534px;
+  height: 247.77px;            /* card y 145.875 to 393.645 */
+}
+.bp-chart__bar {
+  position: absolute;
+  bottom: 30.645px;            /* baseline at card y 363 */
+  width: 32px;
+  border-radius: 2px 2px 0 0;
+  background: #eb4b62;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 760ms var(--ease-out), background-color 200ms ease;
+  transition-delay: calc(var(--i) * 95ms), 0ms;
+  cursor: default;
+}
+.bp-chart.is-drawn .bp-chart__bar { transform: none; }
+.bp-chart.is-instant .bp-chart__bar { transition: none; }
+.bp-chart__bar:hover { background: #d93d55; transition-delay: 0ms; }
+.bp-chart__label {
+  position: absolute;
+  top: 217.485px;              /* card y 363.36 */
+  font: 400 16px/30.281px var(--font-body);
+  color: var(--ink-75);
+  white-space: nowrap;
+}
+.bp-card__details { margin: 29.355px 0 0 8px; }
+
+.bp-card__acc .acc__inner { padding: 18px 0 0 8px; }
+.bp-table {
+  width: 470px;
+  border-collapse: collapse;
+  font: 400 15px/22px var(--font-body);
+  color: var(--ink-body);
+}
+.bp-table th {
+  padding: 0 0 6px;
+  text-align: left;
+  font: 700 12px/18px var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7c8b93;
+  border-bottom: 1px solid var(--line);
+}
+.bp-table td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.bp-table tr:last-child td { border-bottom: 0; }
+.bp-table td:first-child { font-weight: 600; color: var(--ink); }
+.bp-table tbody tr { transition: background-color 160ms ease; }
+.bp-table tbody tr:hover { background: #fafcfd; }
+
+/* =========================================================
+   12. Your Visits
+   ========================================================= */
+.visits { padding-top: 107.5px; }
+.visits__title { margin-left: 263px; }
+.visits__h2 { height: 61.75px; white-space: nowrap; }
+.visits__h2--processing { margin: 88.125px 0 0 581px; }
+.visits__h2--confirmed { margin: 88.125px 0 0 584px; }
+.visits__h2--past { margin: 100.125px 0 0 589px; }
+
+.visit-row-card {
+  width: 685px;
+  min-height: 144px;
+  padding: 30.44px 0 28px 24px;
+}
+.visit-row-card .t-card-title { white-space: pre; }
+.visit-row-card__chips { margin-top: 21.56px; display: grid; justify-items: start; }
+.visit-row-card__chips--processing { grid-template-columns: 164px auto; }
+.visits__confirmed-card .visit-row-card__chips { grid-template-columns: 133px 230px auto; }
+.visits__past .visit-row-card__chips { grid-template-columns: 240px auto; }
+.visit-row-card .chip { justify-content: flex-start; }
+.visit-row-card__link { position: absolute; left: 540px; top: 20px; }
+
+.visits__processing { margin: 46.125px 0 0 371px; }
+.visits__past { margin: 46.125px 0 0 371px; }
+.visits__more { margin: 46px 0 0 589px; height: 19px; }
+
+/* Confirmed: date column with the timeline + cards */
+.visits__confirmed {
+  margin-top: 46.125px;
+  display: grid;
+  grid-template-columns: 536px 685px;
+  row-gap: 100px;
+  align-items: start;
+}
+.tl-cell { position: relative; align-self: stretch; }
+.tl-date {
+  width: 200px;
+  margin: 41.22px 0 0 270.5px;
+  text-align: center;
+  font: 400 20.188px/30.281px var(--font-body);
+  color: var(--ink-75);
+  white-space: nowrap;
+}
+/* 4px #99c4da stroke, round caps, tilted -0.57deg as in Figma.
+   It spans from under the first date to just above the second one,
+   so it stretches with the first row when its details open. */
+.tl-line {
+  position: absolute;
+  left: 369px;
+  top: 114px;
+  bottom: -124px;
+  width: 4px;
+  border-radius: 2px;
+  background: #99c4da;
+  transform-origin: 50% 0;
+  transform: rotate(-0.57deg) scaleY(0);
+  transition: transform 900ms var(--ease-out);
+}
+.tl-line.is-drawn { transform: rotate(-0.57deg); }
+
+/* details rows inside a visit card */
+.visit-row-card .acc__inner { padding: 20px 24px 0 0; }
+.visit-details {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  row-gap: 8px;
+  font: 400 16px/24px var(--font-body);
+}
+.visit-details dt { font-weight: 700; color: #7c8b93; }
+.visit-details dd { margin: 0; color: var(--ink-body); }
+
+/* Manage menu (Processing card) */
+.manage { position: absolute; left: 601px; top: 17px; z-index: 5; }
+.manage__menu {
+  position: absolute;
+  top: 30px;
+  right: -8px;
+  width: 188px;
+  padding: 6px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0, 40, 70, 0.14), 0 2px 6px rgba(66, 71, 76, 0.08), 0 0 1px rgba(66, 71, 76, 0.32);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 320ms var(--ease-out);
+}
+.manage.is-open .manage__menu { opacity: 1; transform: none; pointer-events: auto; }
+.manage__menu button {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9.5px;
+  text-align: left;
+  font: 600 15px/19px var(--font-body);
+  color: var(--ink-body);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.manage__menu button:hover { background: var(--chip); color: var(--blue); }
+.manage__menu button.is-danger:hover { background: var(--danger-bg); color: var(--danger); }

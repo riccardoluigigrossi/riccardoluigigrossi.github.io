@@ -966,3 +966,252 @@
     break-after: avoid;
   }
 }
+
+/* Product page ------------------------------------------------------------ */
+
+/* A project's own page over the homepage, scrolling on its own so the homepage
+   keeps its place for Close. */
+.product-page {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Phone width: as much of the margin as reads well, never less than 240px. A
+     window takes the whole margin, less 32px on each side, up to 560px. */
+  --phone-w: clamp(240px, calc((100vw - 672px) / 2 - 104px), 320px);
+  --window-w: clamp(240px, calc((100vw - 672px) / 2 - 64px), 560px);
+}
+
+.product-close {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  padding: 16px 24px;
+  color: inherit;
+  text-decoration: none;
+  user-select: none;
+}
+
+/* The video at the top: the deck's frame, as wide as the page allows. */
+.product-film {
+  width: min(1040px, 100%);
+  margin: 0 auto 48px;
+  border: 1px solid #000;
+}
+
+.dark .product-film {
+  border: 0;
+}
+
+.product-film-sound {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+}
+
+:where(.product-page) button {
+  font-size: inherit;
+  line-height: inherit;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.product-chip {
+  padding: 1px 6px;
+}
+
+.product-main {
+  margin: 0 auto;
+}
+
+.product-chapter {
+  position: relative;
+}
+
+.product-peek {
+  cursor: default;
+}
+
+.product-peek-img {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.product-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.product-end a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The devices, in the margins: right, left, right, left down the page, each one
+   centred in its margin. A chapter is at least as tall as its device (Device sets
+   --device-h), and the device and the chapter's title and text are centred on each
+   other, so each device sits level with its own part of the story. A phone is as wide
+   as reads well; a window takes the margin, less a gap on each side. */
+.product-device {
+  position: absolute;
+  top: calc(50% - var(--device-h, 0px) / 2);
+  width: var(--side-w);
+}
+
+.product-device.is-phone {
+  --side-w: var(--phone-w);
+}
+
+.product-device.is-window {
+  --side-w: var(--window-w);
+}
+
+.product-device.is-right {
+  left: calc(100% + (100vw - 672px) / 4 - var(--side-w) / 2);
+}
+
+.product-device.is-left {
+  right: calc(100% + (100vw - 672px) / 4 - var(--side-w) / 2);
+}
+
+.product-chapter.has-device {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(var(--device-h, 0px) + 48px);
+}
+
+/* So the text is centred on what it says, not on the space after it. */
+.product-chapter.has-device .product-para:last-child {
+  margin-bottom: 0;
+}
+
+.product-device iframe {
+  position: absolute;
+  border: 0;
+  background: transparent;
+  /* Matches the prototype's own scheme, so the browser doesn't paint a white box
+     behind it in dark mode. */
+  color-scheme: light;
+  transform-origin: 0 0;
+  /* For watching only: clicks, taps and swipes go to the page. */
+  pointer-events: none;
+}
+
+/* The phone's shadow, in light mode only, like the window's. */
+.product-device.is-phone iframe {
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.16));
+}
+
+.dark .product-device.is-phone iframe {
+  filter: none;
+}
+
+/* A Mac window: rounded corners, a title bar with its three lights, the prototype
+   under it. The bar follows the page between light and dark. The window clips its
+   bar and its prototype in one go, and has nothing painted under them, so no light
+   shows through at the rounded edges of a dark bar. In dark mode the bar stands out
+   from the page on its own, so it has no outline. */
+.product-device.is-window {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 24px 40px rgba(0, 0, 0, 0.16);
+  /* Keeps the rounded clip on the scaled frame in Safari. */
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.dark .product-device.is-window {
+  box-shadow: none;
+}
+
+.product-window-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--bar) * 0.3);
+  padding-left: calc(var(--bar) * 0.45);
+  background: #ececec;
+  box-shadow: inset 0 -1px 0 #d6d6d6;
+}
+
+.dark .product-window-bar {
+  background: #2c2c2e;
+  box-shadow: inset 0 -1px 0 #000;
+}
+
+.product-window-bar i {
+  width: calc(var(--bar) * 0.42);
+  height: calc(var(--bar) * 0.42);
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+}
+
+.product-window-bar i:nth-child(2) {
+  background: #febc2e;
+}
+
+.product-window-bar i:nth-child(3) {
+  background: #28c840;
+}
+
+.product-window-glass {
+  position: absolute;
+  top: var(--bar);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  /* Under the prototype until it has drawn itself. */
+  background: #fff;
+}
+
+/* Over the whole device, so the page gets every wheel and swipe and the device none. */
+.product-device-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Not enough margin: each device sits under its chapter's title, above its text. A
+   phone keeps a phone's size; a window takes the column. */
+@media (max-width: 1239px) {
+  .product-device,
+  .product-device.is-right,
+  .product-device.is-left {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    margin: 0 auto 32px;
+  }
+
+  .product-device.is-phone {
+    --side-w: min(260px, 72vw);
+  }
+
+  .product-device.is-window {
+    --side-w: 100%;
+  }
+
+  .product-chapter.has-device {
+    display: block;
+    min-height: 0;
+  }
+
+  .product-chapter.has-device .product-para:last-child {
+    margin-bottom: 24.883px;
+  }
+}
+

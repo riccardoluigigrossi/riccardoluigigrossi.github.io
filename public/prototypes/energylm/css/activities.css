@@ -1,0 +1,362 @@
+/* =========================================================
+   EnergyLM prototype - ACTIVITIES section (prefix ac-)
+   Root list (Figma 21:3047) + five activity details
+   (21:3337, 21:3507, 21:3675, 21:3844, 21:4013).
+   ========================================================= */
+
+/* Grow-in bars wait until their block is on screen (see revealOnScroll) */
+.ac-view [data-ac-reveal]:not(.is-in) .grow-x,
+.ac-view [data-ac-reveal]:not(.is-in) .grow-y,
+.ac-view [data-ac-reveal]:not(.is-in) .ac-d-val { animation-play-state: paused; }
+
+@keyframes ac-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* =========================================================
+   Root: Activities (21:3047)
+   ========================================================= */
+/* Figma frame is 1803px tall: last card ends at 1663.65 */
+.ac-root > .view-scroll { padding-bottom: 139.35px; }
+
+.ac-root .ac-head {
+  background: #ffffff;
+  border-bottom: 0.613px solid #f5f5f5;
+  padding: calc(47.99px + var(--top-inset)) 24px 24px;
+}
+.ac-root .ac-title {
+  height: 35.994px;
+  font-weight: 600; font-size: 30px; line-height: 36px;
+  letter-spacing: 0.3955px; color: #171717;
+  white-space: nowrap;
+}
+
+/* Search Bar (component 187:2644) */
+.ac-root .ac-search {
+  position: relative; display: block;
+  margin-top: 15.996px;
+  height: 43.989px;
+  border-radius: 16px;
+  background: #f5f5f5;
+  cursor: text;
+  transition: background-color 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.ac-root .ac-search.is-focus {
+  background: #f2f2f2;
+  box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.12);
+}
+.ac-root .ac-search-ico {
+  position: absolute; left: 16px; top: 12.998px;
+  width: 17.992px; height: 17.992px;
+  pointer-events: none;
+}
+.ac-root .ac-search-input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  margin: 0; border: 0; outline: 0;
+  background: transparent;
+  padding: 0 44px 0 48px;
+  border-radius: 16px;
+  font-family: inherit; font-weight: 400; font-size: 14px; line-height: normal;
+  letter-spacing: -0.1504px;
+  color: #171717; caret-color: #171717;
+  -webkit-appearance: none; appearance: none;
+}
+.ac-root .ac-search-input::placeholder { color: rgba(10, 10, 10, 0.5); opacity: 1; }
+.ac-root .ac-search-clear {
+  position: absolute; right: 10px; top: 50%;
+  width: 28px; height: 28px; margin-top: -14px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  opacity: 0; transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 300ms var(--ease-out);
+}
+.ac-root .ac-search.has-value .ac-search-clear { opacity: 1; transform: scale(1); pointer-events: auto; }
+.ac-root .ac-search-clear:active { opacity: 0.6; }
+
+/* Card list */
+.ac-root .ac-list {
+  padding: 24.43px 24px 0;
+  margin-bottom: -12px; /* the last visible card carries no gap */
+}
+.ac-root .ac-item {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 12px;
+  transition: grid-template-rows 420ms var(--ease-out), margin-bottom 420ms var(--ease-out);
+}
+.ac-root .ac-item-in {
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  transform-origin: 50% 0;
+  transition: opacity 260ms ease, transform 420ms var(--ease-out);
+}
+.ac-root .ac-item.is-hidden { grid-template-rows: 0fr; margin-bottom: 0; pointer-events: none; }
+.ac-root .ac-item.is-hidden .ac-item-in { opacity: 0; transform: scale(0.94); }
+
+.ac-root .ac-empty {
+  max-height: 0; opacity: 0; overflow: hidden;
+  text-align: center;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #737373;
+  transition: opacity 260ms ease, max-height 420ms var(--ease-out), padding 420ms var(--ease-out);
+}
+.ac-root .ac-empty.is-shown { max-height: 80px; opacity: 1; padding: 28px 0 12px; transition-delay: 120ms, 0ms, 0ms; }
+
+/* Activity card (components 187:2757 / 189:2907 / 189:3051 / 189:3227 / 189:3655) */
+.ac-root .ac-card {
+  position: relative; display: block;
+  height: 284.53px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--ac-bg);
+  cursor: pointer;
+  outline: none;
+}
+/* core sets an inline transition on the expand source; keep the press feel */
+.ac-root .ac-card.tappable { transition: transform 180ms var(--ease-out), opacity 200ms ease !important; }
+.ac-root .ac-card:focus-visible { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35); }
+
+.ac-root .ac-card-top { display: flex; align-items: flex-start; height: 91.971px; }
+.ac-root .ac-card-tile {
+  flex: none;
+  width: 47.992px; height: 47.992px;
+  border-radius: 16px;
+  background: var(--ac-accent);
+  display: grid; place-items: center;
+}
+.ac-root .ac-card-tile img { width: 23.996px; height: 23.996px; }
+.ac-root .ac-card-text { margin-left: 15.99px; width: 197.481px; }
+.ac-root .ac-card-title {
+  height: 27.998px;
+  font-weight: 600; font-size: 20px; line-height: 28px;
+  letter-spacing: -0.4492px; color: #000000;
+  white-space: nowrap;
+}
+.ac-root .ac-card-desc {
+  margin-top: 3.992px;
+  font-weight: 400; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+}
+.ac-root .ac-card-chev { flex: none; margin-left: auto; width: 19.993px; height: 19.993px; }
+
+/* 7 mini vertical bars */
+.ac-root .ac-mini {
+  position: relative;
+  display: flex; gap: 3.993px;
+  height: 63.992px;
+  margin-top: 15.99px;
+}
+.ac-root .ac-mini-col { position: relative; flex: none; width: 39.067px; height: 100%; }
+.ac-root .ac-mini-bar {
+  position: absolute; left: 50%; margin-left: -5px;
+  bottom: calc(17.972px + var(--ac-lift, 0px));
+  width: 10px;
+  border-radius: 37px;
+  background: var(--ac-accent);
+}
+.ac-root .ac-mini-lbl {
+  position: absolute; left: 0; right: 0; top: 50.49px;
+  text-align: center;
+  font-weight: 400; font-size: 9px; line-height: 13.5px;
+  letter-spacing: 0.167px; color: rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+.ac-root .ac-card-foot {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  height: 48.595px;
+  margin-top: 15.99px;
+  padding-top: 7.387px;
+  border-top: 0.613px solid rgba(0, 0, 0, 0.1);
+}
+.ac-root .ac-card-foot-lbl {
+  margin-top: 5.99px;
+  font-weight: 400; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.ac-root .ac-card-pct {
+  font-weight: 600; font-size: 24px; line-height: 32px;
+  letter-spacing: 0.0703px; color: #000000;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Activity detail (21:3337 and siblings)
+   ========================================================= */
+.ac-detail > .view-scroll { padding-bottom: 0; } /* .ac-d carries the Figma frame height */
+
+.ac-detail .ac-d { position: relative; padding-top: calc(99.97px + var(--top-inset)); }
+
+/* Close button + "Activity Percentage" pill (scroll with the page) */
+.ac-detail .ac-d-top {
+  position: absolute; left: 24px; right: 24px; top: calc(47.99px + var(--top-inset));
+  height: 35.984px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.ac-detail .ac-d-close {
+  width: 35.984px; height: 35.984px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.1);
+  display: grid; place-items: center;
+}
+.ac-detail .ac-d-close img { width: 19.993px; height: 19.993px; }
+.ac-detail .ac-d-pill {
+  display: flex; align-items: center;
+  height: 35.984px;
+  padding: 0 15.99px;
+  border-radius: 999px;
+  background: var(--ac-accent);
+  font-weight: 500; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.ac-detail .ac-d-body {
+  display: flex; flex-direction: column; gap: 32px;
+  padding: 0 24px;
+}
+
+/* Hero: icon tile + title + description */
+.ac-detail .ac-d-hero { display: flex; align-items: flex-start; height: 144.76px; }
+.ac-detail .ac-d-tile {
+  flex: none;
+  width: 63.973px; height: 63.973px;
+  border-radius: 24px;
+  background: var(--ac-accent);
+  display: grid; place-items: center;
+}
+.ac-detail .ac-d-tile img { width: 31.991px; height: 31.991px; }
+.ac-detail .ac-d-hero-text { margin-left: 15.99px; flex: 1; min-width: 0; }
+.ac-detail .ac-d-title {
+  position: relative; top: 1px; /* Figma glyph offset */
+  height: 45.004px;
+  font-weight: 600; font-size: 36px; line-height: 45px;
+  letter-spacing: 0.3691px; color: #000000;
+  white-space: nowrap;
+}
+.ac-detail .ac-d-desc {
+  margin-top: 11.996px;
+  font-weight: 400; font-size: 18px; line-height: 29.25px;
+  letter-spacing: -0.4395px; color: rgba(0, 0, 0, 0.7);
+}
+
+/* Shared card heading row */
+.ac-detail .ac-d-head { display: flex; align-items: flex-start; gap: 11.997px; }
+.ac-detail .ac-d-head > img { flex: none; width: 19.993px; height: 19.993px; }
+.ac-detail .ac-d-h3 {
+  font-weight: 500; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+/* Pattern observation (saturated card) */
+.ac-detail .ac-d-obs {
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--ac-accent);
+}
+.ac-detail .ac-d-obs .ac-d-head { height: 21.985px; }
+.ac-detail .ac-d-obs-text {
+  margin-top: 11.995px;
+  position: relative; top: -2px; /* Figma text box sits at -0.94px */
+  font-weight: 400; font-size: 16px; line-height: 26px;
+  letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.8);
+}
+
+/* Pale cards */
+.ac-detail .ac-d-card {
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* This week, day by day */
+.ac-detail .ac-d-days { margin-top: 23.99px; display: flex; flex-direction: column; gap: 11.998px; }
+.ac-detail .ac-d-row { display: flex; align-items: center; height: 39.996px; }
+.ac-detail .ac-d-day {
+  flex: none; width: 39.996px; margin-right: 15.99px;
+  font-weight: 400; font-size: 14px; line-height: 20px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.ac-detail .ac-d-track {
+  position: relative; display: block;
+  flex: 1; min-width: 0;
+  height: 39.996px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.ac-detail .ac-d-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  max-width: 100%;
+  border-radius: 999px;
+  background: var(--ac-accent);
+}
+.ac-detail .ac-d-week .grow-x { animation-delay: calc(var(--i, 0) * 45ms + 260ms); }
+.ac-detail .ac-d-val {
+  position: absolute; right: 12px; top: 12px;
+  font-weight: 500; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  animation: ac-fade-in 420ms ease both;
+  animation-delay: calc(var(--i, 0) * 45ms + 620ms);
+}
+
+/* When this happens */
+.ac-detail .ac-d-head--2 { height: 39.977px; }
+.ac-detail .ac-d-sub {
+  margin-top: 3.993px;
+  font-weight: 400; font-size: 12px; line-height: 16px;
+  color: rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.ac-detail .ac-d-hours {
+  position: relative;
+  display: flex; gap: 7.996px;
+  height: 191.995px;
+  margin-top: 23.993px;
+}
+.ac-detail .ac-d-hcol { position: relative; flex: none; width: 30.181px; height: 100%; }
+.ac-detail .ac-d-hbar {
+  position: absolute; left: 50%; margin-left: -5px;
+  bottom: 20.565px;
+  width: 10px;
+  border-radius: 37px;
+  background: var(--ac-accent);
+}
+.ac-detail .ac-d-hlbl {
+  position: absolute; left: -4px; right: -4px; top: 179.5px;
+  text-align: center;
+  font-weight: 400; font-size: 10px; line-height: 12.5px;
+  letter-spacing: 0.1172px; color: rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+
+/* Understanding the numbers */
+.ac-detail .ac-d-numbers-text {
+  margin-top: 11.994px;
+  width: 295px;
+  font-weight: 400; font-size: 14px; line-height: 22.75px;
+  letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.7);
+}
+
+/* Buttons */
+.ac-detail .ac-d-actions { display: flex; flex-direction: column; gap: 11.998px; }
+.ac-detail .ac-d-btn {
+  display: block; width: 100%;
+  height: 55.977px;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 500; font-size: 16px; line-height: 24px;
+  letter-spacing: -0.3125px;
+  white-space: nowrap;
+}
+.ac-detail .ac-d-btn--dark { background: #000000; color: #ffffff; }
+.ac-detail .ac-d-btn--soft { background: rgba(255, 255, 255, 0.5); color: rgba(0, 0, 0, 0.7); }
+.ac-detail .ac-d-btn--dark:active { filter: brightness(1.35); }
+.ac-detail .ac-d-btn--soft:active { background: rgba(255, 255, 255, 0.65); }
+
+/* Figma line breaks: one line per span */
+.ac-view .ac-ln { display: block; white-space: nowrap; }

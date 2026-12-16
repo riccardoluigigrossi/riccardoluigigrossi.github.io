@@ -1,0 +1,320 @@
+/* =========================================================
+   EnergyLM prototype - Sheets section (overlays)
+   Values from Figma: AI Chat 17:851 / 17:1004 / 17:1153 / 17:1301 / 17:1450,
+   Add a note 17:1887, Share 149:4952 / 149:5342 / 149:5732.
+   ========================================================= */
+
+/* ---------- Shared sheet chrome ---------- */
+.sheet.sh-sheet { border-radius: 24px 24px 0 0; }
+
+.sh-sheet .sh-head {
+  flex: none;
+  height: 76.583px;
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff;
+  border-bottom: 0.613px solid #f5f5f5;
+  touch-action: none;
+}
+.sh-sheet .sh-title {
+  font-weight: 600; font-size: 24px; line-height: 32px; letter-spacing: 0.0703px;
+  color: #171717; white-space: nowrap;
+}
+.sh-sheet .sh-close,
+.sh-share .sh-close {
+  flex: none;
+  width: 35.984px; height: 35.984px; border-radius: 999px;
+  display: grid; place-items: center;
+  transition: background-color 200ms ease, transform 180ms var(--ease-out);
+}
+.sh-sheet .sh-close:active,
+.sh-share .sh-close:active { background: #f5f5f5; transform: scale(0.94); }
+.sh-sheet .sh-close img,
+.sh-share .sh-close img { width: 19.993px; height: 19.993px; }
+
+/* ---------- Ask AI ---------- */
+.sheet.sh-ask { max-height: min(766.638px, calc(100% - 85.18px)); } /* Tell Me More - Answer: top 85.18 */
+
+.sh-ask .sh-chat {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.sh-ask .sh-chat::-webkit-scrollbar { display: none; }
+.sh-ask .sh-msgs {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  padding: 24px 24px 39.98px;
+}
+.sh-ask .sh-msg {
+  max-width: 276.344px;
+  padding: 12px 15.99px;
+  border-radius: 16px;
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px;
+  overflow-wrap: anywhere;
+}
+.sh-ask .sh-msg p { position: relative; top: 1.06px; } /* Figma text offset in 22.75px lines */
+.sh-ask .sh-nb { white-space: nowrap; }
+.sh-ask .sh-msg--ai { width: 276.344px; background: #f5f5f5; color: #171717; transform-origin: 0 100%; }
+.sh-ask .sh-greet p { width: 222px; } /* Figma 221px; Chrome needs 0.9px more to keep "your" on line 1 */
+.sh-ask .sh-msg--user {
+  align-self: flex-end;
+  background: #171717; color: #fff;
+  text-wrap: pretty;
+  transform-origin: 100% 100%;
+}
+
+/* typing indicator (AI Thinking 219:3016) */
+.sh-ask .sh-typing {
+  display: flex; gap: 3.995px;
+  padding: 12px 15.99px;
+  border-radius: 16px;
+  background: #f5f5f5;
+  transform-origin: 0 50%;
+  transition: opacity 150ms ease, transform 200ms var(--ease-out);
+}
+.sh-ask .sh-typing span {
+  width: 7.995px; height: 7.995px; border-radius: 999px;
+  background: #a1a1a1;
+  animation: sh-dot 1.2s ease-in-out infinite;
+}
+.sh-ask .sh-typing span:nth-child(2) { animation-delay: 0.16s; }
+.sh-ask .sh-typing span:nth-child(3) { animation-delay: 0.32s; }
+.sh-ask .sh-typing.is-out { opacity: 0; transform: scale(0.9); }
+@keyframes sh-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+  30% { transform: translateY(-3.5px); opacity: 1; }
+}
+
+/* message entrance */
+@keyframes sh-msg-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.sh-ask .sh-in { animation: sh-msg-in 460ms var(--ease-out) backwards; }
+.sh-ask .sh-in--typing { animation-delay: 240ms; animation-duration: 380ms; }
+.sh-ask .sh-in--answer { animation-delay: 60ms; animation-duration: 560ms; }
+
+/* suggested questions */
+.sh-ask .sh-sugg {
+  flex: none;
+  padding: 0 24px 15.97px;
+  transition: opacity 190ms ease, transform 260ms var(--ease-out);
+}
+.sh-ask .sh-sugg.is-leaving { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.sh-ask .sh-sugg-label { height: 15.991px; font-size: 12px; line-height: 16px; color: #737373; white-space: nowrap; }
+.sh-ask .sh-chips { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sh-ask .sh-chip {
+  height: 31.982px; padding: 0 8px;
+  border-radius: 999px;
+  background: #f5f5f5; color: #404040;
+  font-size: 12px; line-height: 16px; text-align: center; white-space: nowrap;
+  transition: background-color 200ms ease, transform 180ms var(--ease-out);
+}
+.sh-ask .sh-chip:active { transform: scale(0.97); background: #e5e5e5; }
+.sh-ask .sh-chip.is-picked { background: #e5e5e5; }
+
+/* composer */
+.sh-ask .sh-compose {
+  flex: none;
+  background: #fff;
+  border-top: 0.613px solid #f5f5f5;
+  padding: 23.387px 24px 24.611px;
+}
+.sh-ask .sh-compose-row { display: flex; align-items: flex-end; gap: 8px; }
+.sh-ask .sh-input {
+  display: block; flex: 1 1 auto; min-width: 0;
+  height: 47.992px;
+  margin: 0;
+  padding: 10.777px 14.777px 15.99px;
+  border: 0.613px solid #e5e5e5; border-radius: 16px;
+  background: #fafafa; color: #171717;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  resize: none; outline: none; overflow-y: hidden;
+  scrollbar-width: none;
+  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+.sh-ask .sh-input::-webkit-scrollbar { display: none; }
+.sh-ask .sh-input::placeholder { color: #a1a1a1; opacity: 1; }
+.sh-ask .sh-input:focus { background: #fff; border-color: #d4d4d4; box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.05); }
+.sh-ask .sh-send {
+  flex: none;
+  width: 81.764px; height: 43.989px;
+  margin-bottom: 2.002px;
+  border-radius: 50px;
+  background: #171717; color: #fff;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  text-align: center;
+  opacity: 1;
+  transition: opacity 300ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.sh-ask .sh-send:disabled { opacity: 0.5; cursor: default; }
+.sh-ask .sh-send:not(:disabled):active { transform: scale(0.96); }
+.sh-ask .sh-hint {
+  margin-top: 7.988px; padding-left: 3.99px; height: 15.991px;
+  font-size: 12px; line-height: 16px; color: #a1a1a1; white-space: nowrap;
+}
+
+/* ---------- Add a note ---------- */
+.sheet.sh-note { max-height: calc(100% - 49px - var(--top-inset)); } /* Figma: panel top 49, height 803; lowered with the shared top inset to clear the island */
+
+.sh-note .sh-note-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 24.417px 24px 38.52px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.sh-note .sh-note-body::-webkit-scrollbar { display: none; }
+
+.sh-note .sh-info {
+  flex: none;
+  display: flex; align-items: flex-start; gap: 11.997px;
+  padding: 15.377px 15.377px 16.6px;
+  background: #eff6ff;
+  border: 0.613px solid #bedbff; border-radius: 16px;
+}
+.sh-note .sh-info-ico { flex: none; width: 19.993px; height: 19.993px; }
+.sh-note .sh-info p {
+  position: relative; top: 1.06px;
+  width: 272px;
+  font-size: 14px; line-height: 22.75px; letter-spacing: -0.1504px; color: #1c398e;
+}
+
+.sh-note .sh-label {
+  display: block; height: 19.993px;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  color: #404040; white-space: nowrap;
+}
+.sh-note .sh-field { flex: none; display: flex; flex-direction: column; gap: 8px; padding-bottom: 6.215px; }
+.sh-note .sh-note-input {
+  display: block; width: 100%; height: 127.993px; margin: 0;
+  padding: 9.817px 14.777px 10.917px;
+  border: 0.613px solid #e5e5e5; border-radius: 16px;
+  background: #fafafa; color: #171717;
+  font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  resize: none; outline: none;
+  scrollbar-width: none;
+  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+.sh-note .sh-note-input::-webkit-scrollbar { display: none; }
+.sh-note .sh-note-input::placeholder { color: #a1a1a1; opacity: 1; }
+.sh-note .sh-note-input:focus { background: #fff; border-color: #d4d4d4; box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.05); }
+.sh-note .sh-count { height: 15.991px; font-size: 12px; line-height: 16px; color: #737373; font-variant-numeric: tabular-nums; }
+
+.sh-note .sh-tags-block { flex: none; display: flex; flex-direction: column; gap: 12px; }
+.sh-note .sh-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-note .sh-tag {
+  height: 35.984px; padding: 0 16px;
+  border-radius: 999px;
+  background: #f5f5f5; color: #525252;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  text-align: center; white-space: nowrap;
+  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), transform 180ms var(--ease-out);
+}
+.sh-note .sh-tag:active { transform: scale(0.95); }
+.sh-note .sh-tag.is-on { background: #171717; color: #fff; }
+
+.sh-note .sh-note-actions { flex: none; display: flex; gap: 11.989px; padding-top: 15.99px; }
+.sh-note .sh-btn {
+  flex: 1 1 0; height: 43.989px;
+  border-radius: 999px;
+  font-weight: 500; font-size: 14px; line-height: 20px; letter-spacing: -0.1504px;
+  text-align: center;
+  transition: transform 180ms var(--ease-out), background-color 200ms ease;
+}
+.sh-note .sh-btn:active { transform: scale(0.97); }
+.sh-note .sh-btn--ghost { background: #f5f5f5; color: #525252; }
+.sh-note .sh-btn--ghost:active { background: #ececec; }
+.sh-note .sh-btn--primary { background: #171717; color: #fff; }
+
+/* ---------- Share (modal) ---------- */
+/* Centred like Figma (top 83.44 for G/P, 55.44 for V), slides up from below the screen */
+.modal.sh-share {
+  width: 353.632px; max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  border-radius: 16px;
+  display: flex; flex-direction: column;
+  opacity: 1;
+  transform: translate(-50%, 480px);
+  transition: transform 450ms var(--ease-ios);
+  will-change: transform;
+}
+.overlay.is-open .modal.sh-share { transform: translate(-50%, -50%); opacity: 1; }
+
+.sh-share .sh-share-head {
+  flex: none;
+  height: 68.596px; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 0.612px solid #e5e5e5;
+}
+.sh-share .sh-share-title { font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px; color: #171717; }
+.sh-share .sh-close { width: 35.986px; height: 35.986px; }
+.sh-share .sh-close img { width: 19.996px; height: 19.996px; }
+
+.sh-share .sh-share-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 16px;
+}
+.sh-share .sh-share-body::-webkit-scrollbar { display: none; }
+.sh-share .sh-share-lead {
+  width: 307px; max-width: 100%;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: #525252;
+}
+
+/* Share Picture 225:2992 */
+.sh-share .sh-pic {
+  margin-top: 16px;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--pic-bg);
+}
+.sh-share .sh-pic-title {
+  width: 257px; max-width: 100%;
+  font-weight: 500; font-size: 24px; line-height: 30px; letter-spacing: 0.0703px;
+  color: rgba(0, 0, 0, 0.9);
+}
+.sh-share .sh-pic-rows { margin: 24px 0 0; display: flex; flex-direction: column; gap: 11.996px; }
+.sh-share .sh-pic-row { height: 23.994px; display: flex; align-items: flex-start; justify-content: space-between; }
+.sh-share .sh-pic-row dt {
+  margin-top: 3.28px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.sh-share .sh-pic-row dd {
+  margin: 0; position: relative; top: -0.55px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.sh-share .sh-pic-box {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--pic-box);
+}
+.sh-share .sh-pic-box p {
+  position: relative; top: -0.97px;
+  max-width: 100%;
+  font-size: 16px; line-height: 26px; letter-spacing: -0.3125px; color: rgba(0, 0, 0, 0.8);
+}
+.sh-share .sh-pic-date {
+  margin-top: 24px;
+  font-size: 14px; line-height: 20px; letter-spacing: -0.1504px; color: rgba(0, 0, 0, 0.5);
+}
+
+.sh-share .sh-share-foot { flex: none; border-top: 0.612px solid #e5e5e5; padding: 16px; }
+.sh-share .sh-dl {
+  width: 100%; height: 47.978px;
+  border-radius: 14px;
+  background: #171717; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 7.995px;
+  font-weight: 500; font-size: 16px; line-height: 24px; letter-spacing: -0.3125px;
+  white-space: nowrap;
+  transition: transform 180ms var(--ease-out), opacity 200ms ease;
+}
+.sh-share .sh-dl img { width: 19.996px; height: 19.996px; }
+.sh-share .sh-dl:active { transform: scale(0.98); }
+.sh-share .sh-dl:disabled { opacity: 0.7; }
