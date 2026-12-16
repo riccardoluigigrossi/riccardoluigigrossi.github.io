@@ -6,7 +6,6 @@ import SnakeDestroy from './SnakeDestroy';
 import ProjectOverlay from './ProjectOverlay';
 import PdfViewer from './PdfViewer';
 import VideoOverlay from './VideoOverlay';
-import { installTabSnake } from './tabSnake';
 import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
 import { CELL, runSky, type Grid, type Sky } from './grid';
@@ -200,7 +199,6 @@ function useIsNarrow() {
 export default function App() {
   const hash = useHashRoute();
   const isNarrow = useIsNarrow();
-  useEffect(() => installTabSnake(), []);
   const openProject = hash.startsWith('#/pdf/')
     ? DECKS.find((p) => p.slug === hash.slice('#/pdf/'.length) && p.pages)
     : undefined;
@@ -267,8 +265,10 @@ const SHORTCUT_HELP: [string, string][] = [
   ['?', 'close'],
 ];
 
+// The idle creature is switched off for now; set this to true to bring it back.
+const IDLE_CREATURE = false;
 // Leave the page alone this long and the creature comes out. ?idle=5 shortens it.
-const IDLE_MS = (Number(SEARCH.get('idle')) || 45) * 1000;
+const IDLE_MS = (Number(SEARCH.get('idle')) || 70) * 1000;
 const ACTIVITY_EVENTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'resize', 'scroll'];
 
 // Calls `onActivity` when the visitor does something. Browsers also fire pointermove
@@ -374,7 +374,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [xray]);
 
-  // The creature out on its own, eating the page, until the visitor is back.
+  // The creature out on its own, eating the page and then roaming what's left,
+  // until the visitor is back.
   const [roam, setRoam] = useState<'off' | 'out'>('off');
   const roamRef = useRef(roam);
   roamRef.current = roam;
@@ -588,12 +589,13 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
   };
 
   // The creature plays eventually: after IDLE_MS of nobody touching anything it
-  // does exactly what clicking it does, only crawling in from the side. Any sign
-  // of life and the page is back at once. Mouse-and-trackpad screens only: on a
-  // touch screen, sitting still usually just means someone is reading. Not in
-  // the x-ray view either: there the page is being looked at, not eaten.
+  // does what clicking it does, only crawling in from the side, and once the page
+  // is gone it stays, wandering the empty screen. Any sign of life and the page
+  // is back at once. Mouse-and-trackpad screens only: on a touch screen,
+  // sitting still usually just means someone is reading. Not in the x-ray view
+  // either: there the page is being looked at, not eaten.
   useEffect(() => {
-    if (!hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
+    if (!IDLE_CREATURE || !hoverCapable || routeOpen || xrayOn || destroy !== 'idle') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (roam === 'out') return listenForActivity(() => setRoam('off'));
     let timer = 0;
@@ -1099,7 +1101,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
           );
         })}
       <AsciiWeather kind={activeSky} daylight={daylight} />
-      {roam === 'out' && !routeOpen && destroy === 'idle' && <SnakeDestroy fromSide />}
+      {roam === 'out' && !routeOpen && destroy === 'idle' && <SnakeDestroy fromSide roamWhenDone />}
       {destroy === 'falling' && (
         <SnakeDestroy epicenter={epicenter} initialBody={initialSnakeBody} />
       )}

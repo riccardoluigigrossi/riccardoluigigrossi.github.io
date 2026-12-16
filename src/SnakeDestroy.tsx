@@ -4,6 +4,11 @@ import { CELL, styleCell } from './grid';
 const TICK_MS = 60;
 const SNAKE_CHAR = '#';
 const EXIT_PAD_CELLS = 4;
+// With roamWhenDone, once the page is eaten it eases down to this pace over
+// SLOWDOWN_TICKS steps and wanders, keeping its targets this far from the edges.
+const ROAM_TICK_MS = 160;
+const SLOWDOWN_TICKS = 24;
+const ROAM_MARGIN_CELLS = 2;
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 type Cell = { r: number; c: number };
@@ -36,12 +41,16 @@ export default function SnakeDestroy({
   epicenter,
   initialBody,
   fromSide = false,
+  roamWhenDone = false,
 }: {
   targetSelector?: string;
   epicenter?: { x: number; y: number } | null;
   initialBody?: Cell[] | null;
   // Crawl in from the left or right edge instead of starting on the page.
   fromSide?: boolean;
+  // After the last word, stay and wander the empty screen until unmounted,
+  // instead of leaving by the nearest edge.
+  roamWhenDone?: boolean;
 }) {
   useEffect(() => {
     const root = document.querySelector(targetSelector) as HTMLElement | null;
@@ -286,16 +295,82 @@ export default function SnakeDestroy({
           c.c > cols + EXIT_PAD_CELLS,
       );
 
-    let intervalId = 0;
-    const tick = () => {
-      if (!exiting && nextWordIdx >= words.length) {
-        exiting = true;
-        exitDir = pickExitDir(snake[0], dir);
+    // Roaming: heading for one random spot after another, at an easy pace.
+    let roaming = false;
+    let roamTicks = 0;
+    let roamTarget: Cell = { r: 0, c: 0 };
+    let roamBudget = 0;
+
+    const pickRoamTarget = (head: Cell) => {
+      const m = ROAM_MARGIN_CELLS;
+      let t: Cell = head;
+      // Off its current row and column, so the way there always has a turn in it.
+      for (let i = 0; i < 8; i++) {
+        t = {
+          r: m + Math.floor(Math.random() * (rows - 2 * m)),
+          c: m + Math.floor(Math.random() * (cols - 2 * m)),
+        };
+        if (t.r !== head.r && t.c !== head.c) break;
+      }
+      roamTarget = t;
+      // Enough steps to get there the long way round, but it never circles for ever.
+      roamBudget = 2 * (rows + cols);
+    };
+
+    const pickRoamDir = (head: Cell): Dir => {
+      roamBudget--;
+      if ((head.r === roamTarget.r && head.c === roamTarget.c) || roamBudget <= 0) {
+        pickRoamTarget(head);
+      }
+      // The tail moves on this tick, so its cell is free.
+      const body = new Set(snake.slice(0, -1).map((cl) => `${cl.r}:${cl.c}`));
+      let best = dir;
+      let bestScore = Infinity;
+      for (const d of ['up', 'down', 'left', 'right'] as Dir[]) {
+        if (d === OPP[dir]) continue;
+        const r = head.r + DELTA[d][0];
+        const c = head.c + DELTA[d][1];
+        let score = Math.abs(roamTarget.r - r) + Math.abs(roamTarget.c - c);
+        // Long straight runs read as calm, so it only turns when going on stops helping.
+        if (d !== dir) score += 0.8;
+        if (r < 0 || r >= rows || c < 0 || c >= cols) score += 1000;
+        else if (body.has(`${r}:${c}`)) score += 100;
+        score += Math.random() * 0.3;
+        if (score < bestScore) {
+          bestScore = score;
+          best = d;
+        }
+      }
+      return best;
+    };
+
+    const nextDelay = () =>
+      roaming
+        ? TICK_MS + (ROAM_TICK_MS - TICK_MS) * Math.min(1, roamTicks / SLOWDOWN_TICKS)
+        : TICK_MS;
+
+    let timerId = 0;
+    // Moves one step; false once it has left the screen for good.
+    const tick = (): boolean => {
+      if (!exiting && !roaming && nextWordIdx >= words.length) {
+        if (roamWhenDone) {
+          roaming = true;
+          pickRoamTarget(snake[0]);
+        } else {
+          exiting = true;
+          exitDir = pickExitDir(snake[0], dir);
+        }
       }
 
-      const nextDir = exiting
-        ? exitDir
-        : pickDirToward(words[nextWordIdx].center, dir, snake[0]);
+      let nextDir: Dir;
+      if (roaming) {
+        roamTicks++;
+        nextDir = pickRoamDir(snake[0]);
+      } else if (exiting) {
+        nextDir = exitDir;
+      } else {
+        nextDir = pickDirToward(words[nextWordIdx].center, dir, snake[0]);
+      }
       dir = nextDir;
 
       const [dr, dc] = DELTA[dir];
@@ -333,16 +408,20 @@ export default function SnakeDestroy({
       }
 
       if (exiting && allOffscreen()) {
-        window.clearInterval(intervalId);
         for (const el of snakeEls) el.remove();
         snakeEls.length = 0;
+        return false;
       }
+      return true;
     };
 
-    intervalId = window.setInterval(tick, TICK_MS);
+    const loop = () => {
+      if (tick()) timerId = window.setTimeout(loop, nextDelay());
+    };
+    timerId = window.setTimeout(loop, TICK_MS);
 
     return () => {
-      window.clearInterval(intervalId);
+      window.clearTimeout(timerId);
       for (const el of createdWordEls) el.remove();
       for (const el of snakeEls) el.remove();
       root.style.visibility = prevVisibility;
