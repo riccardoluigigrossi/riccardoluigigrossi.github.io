@@ -703,7 +703,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
         style={SHOW_XRAY ? { cursor: 'pointer' } : undefined}
         onClick={SHOW_XRAY ? toggleXray : undefined}
       >
-        Digital Product and Service Designer
+        Digital Product Designer
       </h2>
 
       <Section title="About" isOpen={shownOpen.about} onToggle={() => toggle('about')}>
