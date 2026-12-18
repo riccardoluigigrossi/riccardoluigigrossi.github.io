@@ -746,7 +746,7 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
             Politecnico di Milano
           </a>
           , where I've spent a lot of time thinking on the relationship between technology
-          and people, and how to make that relationship feel natural (and less awkward).
+          and people, and how to make that relationship feel natural.
         </p>
         <p className="mb-0">
           Right now I'm splitting my time between{' '}
