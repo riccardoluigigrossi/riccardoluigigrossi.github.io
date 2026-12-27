@@ -12,8 +12,9 @@ const LOADER_DELAY_MS = 400;
 
 type ProductPageProps = {
   name: string;
-  // One line under the name, where the homepage has the job title.
-  line: string;
+  // One line under the name, where the homepage has the job title. A locked project
+  // has none: its facts come straight after the name.
+  line?: string;
   // The facts, quietly, under that line.
   meta?: string;
   // Files in /videos: the full video and its opening frame.
@@ -22,10 +23,26 @@ type ProductPageProps = {
   // The project's slides, to download at the end of the page: the file in /pdfs and
   // the name it's saved as.
   pdf?: { href: string; name: string };
+  // A locked project's blurred cut: it loops, has no sound to turn on, and wears a
+  // label in the middle while it plays.
+  loop?: boolean;
+  silent?: boolean;
+  label?: string;
   children: React.ReactNode;
 };
 
-export function ProductPage({ name, line, meta, film, poster, pdf, children }: ProductPageProps) {
+export function ProductPage({
+  name,
+  line,
+  meta,
+  film,
+  poster,
+  pdf,
+  loop,
+  silent,
+  label,
+  children,
+}: ProductPageProps) {
   // The homepage stays where it was underneath, ready for Close.
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -53,10 +70,10 @@ export function ProductPage({ name, line, meta, film, poster, pdf, children }: P
       >
         [Close]
       </a>
-      <PageFilm film={film} poster={poster} name={name} />
+      <PageFilm film={film} poster={poster} name={name} loop={loop} silent={silent} label={label} />
       <main className="max-w-2xl w-full product-main">
         <h1 className="mb-0">{name}</h1>
-        <h2 className={meta ? 'mb-0' : 'mb-[24.883px]'}>{line}</h2>
+        {line && <h2 className={meta ? 'mb-0' : 'mb-[24.883px]'}>{line}</h2>}
         {meta && <p className="section-count mb-[24.883px]">{meta}</p>}
         {children}
         {pdf && (
@@ -72,7 +89,21 @@ export function ProductPage({ name, line, meta, film, poster, pdf, children }: P
 }
 
 // The video at the top: it starts by itself, muted, and rests while it's scrolled away.
-function PageFilm({ film, poster, name }: { film: string; poster: string; name: string }) {
+function PageFilm({
+  film,
+  poster,
+  name,
+  loop,
+  silent,
+  label,
+}: {
+  film: string;
+  poster: string;
+  name: string;
+  loop?: boolean;
+  silent?: boolean;
+  label?: string;
+}) {
   const frameRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByVisitor = useRef(false);
@@ -153,6 +184,7 @@ function PageFilm({ film, poster, name }: { film: string; poster: string; name: 
         src={`/videos/${film}`}
         poster={`/videos/${poster}`}
         playsInline
+        loop={loop}
         preload="auto"
         aria-label={`${name}, video`}
         onClick={toggle}
@@ -163,6 +195,11 @@ function PageFilm({ film, poster, name }: { film: string; poster: string; name: 
       {showLoader && !paused && !ended && (
         <div className="video-overlay-center" aria-live="polite">
           <span className="video-overlay-chip snake-blink">[Loading]</span>
+        </div>
+      )}
+      {label && !paused && !ended && !showLoader && (
+        <div className="video-overlay-center locked-label" aria-hidden="true">
+          <span>{label}</span>
         </div>
       )}
       {paused && !ended && (
@@ -179,7 +216,7 @@ function PageFilm({ film, poster, name }: { film: string; poster: string; name: 
           </button>
         </div>
       )}
-      {!ended && (
+      {!ended && !silent && (
         <button
           type="button"
           className="video-overlay-chip product-chip product-film-sound"
