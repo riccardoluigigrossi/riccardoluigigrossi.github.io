@@ -10,6 +10,7 @@ import AsciiWeather from './AsciiWeather';
 import { WEATHER_KINDS, weatherKind, type WeatherKind } from './weather';
 import { CELL, runSky, type Grid, type Sky } from './grid';
 import { mazePreview, snakePreview } from './gamePreviews';
+import { EMAIL } from './contact';
 
 // Projects with a page of their own, at #/work/<slug>. Each loads only when opened.
 const PRODUCT_PAGES: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
@@ -17,9 +18,16 @@ const PRODUCT_PAGES: Record<string, React.LazyExoticComponent<() => JSX.Element>
   oma: lazy(() => import('./products/Oma')),
   energylm: lazy(() => import('./products/EnergyLM')),
   'safety-gate': lazy(() => import('./products/SafetyGate')),
+  // The locked work: the blurred cut and a way to ask about it.
+  'agentic-experience': lazy(() =>
+    import('./products/Locked').then((m) => ({ default: m.AgenticExperience })),
+  ),
+  'fluid-web-platform': lazy(() =>
+    import('./products/Locked').then((m) => ({ default: m.FluidWebPlatform })),
+  ),
 };
 
-type Access = 'Public' | 'Confidential';
+type Access = 'Public' | 'Locked';
 
 type Project = {
   name: string;
@@ -36,14 +44,14 @@ type Project = {
   // Older work has a still instead: the whole object on the white it was rendered
   // on, framed at the videos' size.
   still?: string;
-  // Confidential work has no deck to show: no pages, nothing to click. Its video is
-  // a blurred cut of the parts without headlines, so nothing in it can be read.
+  // Locked work, kept back to protect the client, has no deck to show. Its video is a
+  // blurred cut of the parts without headlines, so nothing in it can be read.
   pages?: number;
 };
 
 const PROJECTS: Project[] = [
-  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Confidential', slug: 'confidential-insurance', video: 'confidential-insurance.mp4', ratio: 16 / 9 },
-  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Confidential', slug: 'confidential-bank', video: 'confidential-bank.mp4', ratio: 16 / 9 },
+  { name: 'Agentic Experience', client: 'Global Insurance Group', access: 'Locked', slug: 'agentic-experience', video: 'confidential-insurance.mp4', ratio: 16 / 9 },
+  { name: 'Fluid Web Platform', client: 'Leading European Bank', access: 'Locked', slug: 'fluid-web-platform', video: 'confidential-bank.mp4', ratio: 16 / 9 },
   { name: 'Service Atlas', client: 'ABB Motion', access: 'Public', slug: 'service-atlas', video: 'service-atlas-hover.mp4', ratio: 16 / 9, film: 'service-atlas-full.mp4', poster: 'service-atlas-poster.webp', pages: 10 },
   { name: 'Oma', client: 'Finnish Public Healthcare', access: 'Public', slug: 'oma', video: 'oma-hover.mp4', ratio: 16 / 9, film: 'oma-full.mp4', poster: 'oma-poster.webp', pages: 10 },
   { name: 'EnergyLM', client: 'Aalto University', access: 'Public', slug: 'energylm', video: 'energylm-hover.mp4', ratio: 16 / 9, film: 'energylm-full.mp4', poster: 'energylm-poster.webp', pages: 9 },
@@ -109,7 +117,6 @@ const NARROW_QUERY = '(max-width: 600px)';
 const TAP_MS = 250;
 const SNAKE_CELL = 24;
 
-const EMAIL = 'riccardoluigigrossi@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/riccardo-luigi-grossi-ba3238206/';
 
 const SEARCH =
@@ -446,7 +453,6 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
     helsinki: null,
   });
   const [creatureHover, setCreatureHover] = useState(false);
-  const [askAbout, setAskAbout] = useState<string | null>(null);
   const [initialSnakeBody, setInitialSnakeBody] = useState<{ r: number; c: number }[] | null>(
     null,
   );
@@ -848,37 +854,25 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
                     </span>
                   );
                 }
-                if (p.access === 'Confidential') {
-                  // Under NDA: hovering swaps the name for an invitation to ask about it,
-                  // and plays the blurred cut of the work beside the cursor.
-                  const asking = askAbout === p.slug;
-                  const preview = p.video ? previewOnHover(p.slug) : null;
+                if (p.access === 'Locked') {
+                  // Locked to protect the client: the name opens a page with the blurred
+                  // cut and a way to ask about it, and hovering plays that cut beside the
+                  // cursor. Touch screens go straight to the page.
+                  const preview = previewOnHover(p.slug);
                   return (
-                    <tr
-                      key={p.slug}
-                      className="row-dim"
-                      onPointerEnter={hoverCapable ? () => setAskAbout(p.slug) : undefined}
-                      onPointerLeave={hoverCapable ? () => setAskAbout(null) : undefined}
-                      onMouseEnter={preview?.onMouseEnter}
-                      onMouseMove={preview?.onMouseMove}
-                      onMouseLeave={preview?.onMouseLeave}
-                      onClick={
-                        hoverCapable
-                          ? undefined
-                          : () => setAskAbout((prev) => (prev === p.slug ? null : p.slug))
-                      }
-                    >
-                      <td style={{ userSelect: 'none' }}>
-                        {asking ? (
-                          <a
-                            href={`mailto:${EMAIL}?subject=${encodeURIComponent(`About ${p.name}`)}`}
-                            className="underline"
-                          >
-                            Ask me
-                          </a>
-                        ) : (
-                          p.name
-                        )}
+                    <tr key={p.slug} className="row-dim">
+                      <td>
+                        <a
+                          href={projectRoute(p)}
+                          className="underline"
+                          aria-label={`Open ${p.name}, locked`}
+                          onMouseEnter={preview.onMouseEnter}
+                          onMouseMove={preview.onMouseMove}
+                          onMouseLeave={preview.onMouseLeave}
+                          onClick={preview.onClick}
+                        >
+                          {p.name}
+                        </a>
                       </td>
                       <td>{p.client}</td>
                       <td style={{ userSelect: 'none' }}>{p.access}</td>
@@ -1020,8 +1014,8 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
       )}
 
       {hoverVideos.map((p) => {
-        // Touch screens have no hover to play the confidential cuts, so they don't load them.
-        if (p.access === 'Confidential' && !hoverCapable) return null;
+        // Touch screens have no hover to play the locked cuts, so they don't load them here.
+        if (p.access === 'Locked' && !hoverCapable) return null;
         const hoverActive = hoverCapable && hovered?.slug === p.slug && pos !== null;
         const touchActive =
           !hoverCapable && pressing?.slug === p.slug && touchPos !== null && touchSize !== null;
@@ -1055,14 +1049,14 @@ function Home({ routeOpen }: { routeOpen: boolean }) {
                 ...placement,
               }}
             />
-            {/* The work under NDA says so, in the middle of its blur. */}
-            {p.access === 'Confidential' && (
+            {/* The locked work says so, in the middle of its blur. */}
+            {p.access === 'Locked' && (
               <div
-                className="confidential-label no-print"
+                className="locked-label no-print"
                 aria-hidden="true"
                 style={{ position: 'fixed', width, height, zIndex: 51, ...placement }}
               >
-                <span>[Confidential]</span>
+                <span>[Locked]</span>
               </div>
             )}
           </Fragment>

@@ -439,7 +439,7 @@
 .projects-table {
   /* Widest name is "Agentic Experience" (159px) plus the 24px cell gutter. */
   --project-name-col-width: 188px;
-  /* "Confidential", so Earlier work's last column lines up with Work's. */
+  /* The access column, the same in both tables so Earlier work lines up with Work. */
   --project-last-col-width: 97px;
   --project-mobile-table-width: 34rem;
   width: 100%;
@@ -581,20 +581,20 @@
 .xray main td > a::before { content: 'a'; }
 .xray main p[role='button']::before { content: 'button'; }
 
-/* The label on a confidential preview: a piece of the page on top of the blur,
-   in the page's own colours, so it reads on any frame. */
-.confidential-label {
+/* The label on a locked project's blurred cut: a piece of the page on top of the
+   blur, in the page's own colours, so it reads on any frame. */
+.locked-label {
   display: grid;
   place-items: center;
   pointer-events: none;
 }
-.confidential-label span,
+.locked-label span,
 .video-overlay-chip {
   padding: 1px 6px;
   background: #fff;
   color: #000;
 }
-.dark .confidential-label span,
+.dark .locked-label span,
 .dark .video-overlay-chip {
   background: #000;
   color: #fff;
